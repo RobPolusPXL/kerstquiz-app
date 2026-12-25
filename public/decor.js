@@ -1,28 +1,28 @@
 'use strict';
 /* tv-decor: lampjes in de kerstbomen en de slee van de kerstman (enkel op het tv-scherm) */
 (function () {
-  const COL = { r: '#ff5a4a', y: '#ffd35c', g: '#4fd69c', b: '#6ec6ff' };
+  const COL = { r: '#ff5a4a', y: '#ffd35c' };
 
   /* ---- bomen: coördinaten in de tekening van 200 x 130, zelfde plaats als de bomen in style.css ---- */
+  /* x y straal kleur: exact op de bolletjes en sterren van de boomtekening */
   const TREES = {
-    left: { star: [[50, 39, 1.5], [122, 69, 1]], bulbs: ['50 62 y', '44 70 b', '55.2 79.8 r', '45 81 g', '37.5 88.2 r', '52 92 b', '62 89 y', '64.6 97 y', '42 98 g', '55 102 r', '122 86 g', '118 92 y', '125.5 97.2 r', '113.7 102.8 b', '122 103 y'] },
-    right: { star: [[150, 23, 1.8], [78, 65, 1]], bulbs: ['150 50 b', '143 60 y', '156.2 71 r', '146 74 g', '135.1 81 r', '149 86 b', '162 82 y', '167.4 91 y', '139 95 g', '153 99 r', '78 83 y', '73 90 b', '81.7 95 r', '69.1 101 g', '80 103 b'] }
+    left: ['50 39 4.2 y', '55.2 79.8 2.7 r', '37.5 88.2 2.7 r', '64.6 96.6 2.7 y', '122 69 3 y', '125.5 97.2 2.2 r'],
+    right: ['150 23 5 y', '156.2 71 3.2 r', '135.1 81 3.2 r', '167.4 91 3.2 y', '78 65 3 y', '81.7 95 2.2 r', '69.1 101 2.2 r']
   };
   for (const side of ['left', 'right']) {
     const box = document.createElement('div');
     box.className = 'treelights ' + side;
-    const add = (x, y, c, cls, k) => {
+    TREES[side].forEach((t) => {
+      const [x, y, r, c] = t.split(' ');
       const el = document.createElement('i');
-      if (cls) el.className = cls;
-      el.style.left = x / 2 + '%'; el.style.top = y / 1.3 + '%';
-      el.style.setProperty('--c', c);
-      if (k) el.style.setProperty('--k', k);
-      el.style.setProperty('--d', (1.2 + Math.random() * 2.4).toFixed(2) + 's');
+      el.innerHTML = '<b></b>';
+      el.style.left = (x - r) / 2 + '%'; el.style.top = (y - r) / 1.3 + '%';
+      el.style.width = r + '%'; el.style.height = r * 2 / 1.3 + '%';
+      el.style.setProperty('--c', COL[c]);
+      el.style.setProperty('--d', (1.6 + Math.random() * 2.4).toFixed(2) + 's');
       el.style.setProperty('--w', (-Math.random() * 4).toFixed(2) + 's');
       box.appendChild(el);
-    };
-    TREES[side].bulbs.forEach((s) => { const [x, y, c] = s.split(' '); add(+x, +y, COL[c]); });
-    TREES[side].star.forEach(([x, y, k]) => add(x, y, '#ffd35c', 'star', k));
+    });
     document.body.appendChild(box);
   }
 

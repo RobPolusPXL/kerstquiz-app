@@ -318,12 +318,14 @@ button.seg::after { content: ""; position: absolute; inset: -10px -1px; }
 
 /* lichtslinger: elk lampje fonkelt apart */
 #lights { position: fixed; left: 0; right: 0; top: 0; height: 60px; z-index: 5; pointer-events: none; overflow: hidden; }
-#lights i { position: absolute; width: 9px; height: 13px; margin: -6px 0 0 -4.5px; border-radius: 50%; background: var(--c); opacity: .35; }
+#lights i { position: absolute; width: 9px; height: 13px; margin: -6px 0 0 -4.5px; border-radius: 50%; background: var(--c); }
 #lights i::before { content: ""; position: absolute; left: 2.5px; top: -5px; width: 4px; height: 6px; border-radius: 1px; background: #8aa497; }
-#lights i b { position: absolute; left: -11.5px; top: -9.5px; width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle, #fff 0 6%, var(--c) 20%, transparent 68%); }
-#lights i { animation: twinkle var(--d) ease-in-out var(--w) infinite; }
-@keyframes twinkle { 0%, 100% { opacity: 1; } 35% { opacity: .9; } 50% { opacity: .22; } 62% { opacity: .3; } 75% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { #lights i { animation: none; opacity: 1; } }
+/* gloed: volle kleur in lagen, geen verloop en geen wit (gaf zwarte vlekken op de tv-browser); het lampje zelf blijft altijd gekleurd */
+#lights i b, .treelights i b { position: absolute; border-radius: 50%; background: var(--c); opacity: .3; animation: twinkle var(--d) ease-in-out var(--w) infinite; }
+#lights i b { left: -5.5px; top: -3.5px; width: 20px; height: 20px; }
+#lights i b::after, .treelights i b::after { content: ""; position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; border-radius: 50%; background: var(--c); opacity: .45; }
+@keyframes twinkle { 0%, 100% { opacity: .5; } 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #lights i b { animation: none; } }
 
 /* moderator op gsm: naam op een eigen regel, zodat naam en antwoord volledig leesbaar zijn */
 @media (max-width: 640px) {
@@ -335,8 +337,8 @@ button.seg::after { content: ""; position: absolute; inset: -10px -1px; }
 .treelights { position: fixed; bottom: 14px; width: 200px; height: 130px; z-index: 1; pointer-events: none; }
 .treelights.left { left: 6px; } .treelights.right { right: 6px; }
 @media (min-width: 700px) { .treelights { bottom: 22px; width: 320px; height: 208px; } .treelights.left { left: 20px; } .treelights.right { right: 20px; } }
-.treelights i { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: radial-gradient(circle, #fff 0 9%, var(--c) 24%, transparent 68%); animation: twinkle var(--d) ease-in-out var(--w) infinite; }
-.treelights i.star { width: calc(26px * var(--k)); height: calc(26px * var(--k)); margin: calc(-13px * var(--k)) 0 0 calc(-13px * var(--k)); }
+.treelights i { position: absolute; border-radius: 50%; background: var(--c); }
+.treelights i b { left: -55%; top: -55%; width: 210%; height: 210%; }
 
 /* tv-decor: slee, links in beeld en rechts eruit, boven de vraag en achter alle tekst */
 #sleigh { position: fixed; left: 0; top: 0; width: 29vw; height: 7.25vw; z-index: -1; pointer-events: none; transform: translate(-31vw, 11vh); animation: sleigh 40s linear 3s infinite; }
@@ -346,4 +348,4 @@ button.seg::after { content: ""; position: absolute; inset: -10px -1px; }
   34%, 100% { transform: translate(102vw, 6vh) rotate(-2deg); }
 }
 @keyframes sleighbob { from { transform: translateY(-.7vh); } to { transform: translateY(.7vh); } }
-@media (prefers-reduced-motion: reduce) { #sleigh { display: none; } .treelights i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #sleigh { display: none; } .treelights i b { animation: none; } }
