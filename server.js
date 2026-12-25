@@ -711,6 +711,16 @@ function adminCmd(msg) {
       if (name && !findByName(name)) newPlayer(name);
       break;
     }
+    case 'rename': {
+      const p = state.players[msg.pid];
+      const name = cleanName(msg.name);
+      if (!p || !name || name === p.name) break;
+      const other = findByName(name);
+      if (other && other.id !== p.id) return { error: `De naam "${other.name}" bestaat al.` };
+      p.key = keyOf(p); // sleutel vastzetten: de ranking blijft dezelfde deelnemer volgen
+      p.name = name;
+      break;
+    }
     case 'kick':
       if (state.players[msg.pid]) {
         delete state.players[msg.pid];

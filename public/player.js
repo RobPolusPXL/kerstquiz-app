@@ -114,6 +114,8 @@ function render() {
     screen.key = key;
   }
   screen.update();
+  const pn = $('.pname');
+  if (pn && S.me && pn.textContent !== S.me.name) pn.textContent = S.me.name; // moderator paste de naam aan
 }
 
 function simple(fn) {

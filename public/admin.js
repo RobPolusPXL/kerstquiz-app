@@ -59,6 +59,13 @@ document.addEventListener('click', (e) => {
     sock.send(msg);
     return;
   }
+  const rn = e.target.closest('[data-rename]');
+  if (rn) {
+    const p = S.players.find((x) => x.id === rn.dataset.rename);
+    const name = p && prompt('Nieuwe naam (punten en antwoorden blijven staan):', p.name);
+    if (name && name.trim()) sock.send({ t: 'cmd', cmd: 'rename', pid: p.id, name });
+    return;
+  }
   const vr = e.target.closest('[data-view-round]');
   if (vr) { viewRound = Number(vr.dataset.viewRound); renderAnswers(); }
 });
@@ -248,7 +255,7 @@ function playersHTML() {
     const clk = S.clk && S.clk[p.id];
     const ping = p.online && rtt != null ? `<span style="color:${rtt > 150 ? 'var(--bad)' : 'var(--mute)'}">${rtt} ms</span>${clk != null ? ` <span class="mute small">± ${clk}</span>` : ''}` : '–';
     h += `<tr><td><span class="dot ${p.online ? 'on' : ''}"></span>${esc(p.name)}</td><td class="num">${prog}</td><td class="num">${ping}</td><td class="num">${fmtPts(total[p.id] || 0)}</td>
-      <td class="num"><button class="sm ghost" data-cmd="kick" data-pid="${p.id}" data-confirm="${esc(p.name)} verwijderen (incl. antwoorden)?">✕</button></td></tr>`;
+      <td class="num" style="white-space:nowrap"><button class="sm ghost pen" data-rename="${p.id}" title="Naam aanpassen" aria-label="Naam van ${esc(p.name)} aanpassen">✏️</button> <button class="sm ghost" data-cmd="kick" data-pid="${p.id}" data-confirm="${esc(p.name)} verwijderen (incl. antwoorden)?">✕</button></td></tr>`;
   });
   h += '</table>';
   h += `<div style="margin-top:10px"><button class="sm ${S.settings.locked ? 'gold' : ''}" data-cmd="settings" data-b-locked="${!S.settings.locked}">${S.settings.locked ? '🔒 Inschrijven gesloten (klik om te openen)' : '🔓 Inschrijven open (klik om te sluiten)'}</button></div>`;
