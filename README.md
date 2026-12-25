@@ -42,3 +42,7 @@ persistente schijf (ook de standen per jaar staan daar, dus zonder blijft de ran
 ## Test
 
 `npm test` start de server en simuleert moderator + spelers (antwoorden, scoring, buzzer, reconnect).
+
+## Firebase (optioneel)
+
+Staat `firebase-key.json` (serviceaccount-sleutel) in de projectmap, dan bewaart de server alles ook in Firestore: `kerstquiz/<jaar>` (eindstand) en `kerstquiz/<jaar>/backup/state` (volledige toestand). Bij het starten haalt hij terug wat lokaal ontbreekt; lokale bestanden worden nooit overschreven. Een lege of gewiste quiz gaat niet over een bestaande stand heen. Zonder sleutel of zonder internet werkt alles gewoon lokaal. De sleutel staat in `.gitignore`: zet hem nooit op GitHub.

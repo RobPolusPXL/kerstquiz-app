@@ -15,6 +15,7 @@ const LAN_IP = (() => {
   return c.find((x) => x.startsWith('192.168.') && !x.startsWith('192.168.56.')) || c.find((x) => x.startsWith('10.')) || c[0] || null;
 })();
 const { WebSocketServer } = require('ws');
+const cloud = require('./cloud');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -128,6 +129,11 @@ function loadState() {
   }
 }
 
+function cloudData() {
+  if (!YEAR || ARCHIEF) return null;
+  return { year: YEAR, title: quiz.title, players: computeScores().map((s) => ({ name: s.name, total: s.total, rank: s.rank })), state };
+}
+
 let saveTimer = null;
 function saveSoon() {
   clearTimeout(saveTimer);
@@ -140,6 +146,7 @@ function saveNow() {
     fs.writeFileSync(tmp, JSON.stringify(state));
     fs.renameSync(tmp, STATE_FILE);
     writeStandings();
+    cloud.pushSoon(cloudData);
   } catch (e) {
     console.error('[kerstquiz] opslaan mislukt:', e.message);
   }
@@ -871,13 +878,25 @@ setInterval(() => {
 
 /* ------------------------------------------------------------------ start */
 
-loadQuiz();
-loadState();
-armTimer();
-server.listen(PORT, () => {
-  console.log(`[kerstquiz] draait op http://localhost:${PORT}  (spelers: /  moderator: /admin  tv: /tv)`);
-});
+async function start() {
+  loadQuiz();
+  if (!ARCHIEF) await cloud.restore({ year: YEAR, dataDir: DATA_DIR, stateFile: STATE_FILE });
+  loadState();
+  armTimer();
+  server.listen(PORT, () => {
+    console.log(`[kerstquiz] draait op http://localhost:${PORT}  (spelers: /  moderator: /admin  tv: /tv)`);
+    cloud.pushSoon(cloudData);
+  });
+}
+start();
 
-function shutdown() { saveNow(); process.exit(0); }
+let stopping = false;
+async function shutdown() {
+  if (stopping) process.exit(0); // tweede Ctrl+C: meteen stoppen
+  stopping = true;
+  saveNow();
+  await Promise.race([cloud.flush(cloudData), new Promise((r) => setTimeout(r, 6000))]);
+  process.exit(0);
+}
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
