@@ -264,6 +264,32 @@ async function player(name, token) {
   const pts = admin.last.fullScores.find((x) => x.id === winner).perRound[2];
   ok(pts === 1, `juist antwoord geeft punt aan winnaar (ronde 3 = ${pts})`);
 
+  // --- buzzer met opties: de app keurt zelf
+  cmd({ cmd: 'gotoQ', index: 2 });
+  await an2.state((s) => s.qIndex === 2);
+  cmd({ cmd: 'openBuzzer' });
+  await an2.state((s) => s.buzz.open);
+  await sleep(1650);
+  an2.send({ t: 'buzz' });
+  await an2.state((s) => s.buzz.lockedByMe);
+  bo.send({ t: 'buzzAnswer', qid: 't3mc', value: 2 });
+  await sleep(150);
+  ok(!an2.last.buzz.winnerName, 'opties: enkel wie eerst buzzte mag kiezen');
+  an2.send({ t: 'buzzAnswer', qid: 't3mc', value: 0 });
+  await bo.state((s) => s.buzz.open && s.buzz.tried.length === 1);
+  ok(an2.last.buzz.excludedMe && an2.last.buzz.tried[0] === 0, 'opties: foute keuze sluit de speler uit, optie is weggestreept, buzzer heropent');
+  await sleep(1650);
+  const boBefore = admin.last.fullScores.find((x) => x.id === bo.joined.id).perRound[2];
+  bo.send({ t: 'buzz' });
+  await bo.state((s) => s.buzz.lockedByMe);
+  bo.send({ t: 'buzzAnswer', qid: 't3mc', value: 0 });
+  await sleep(150);
+  ok(bo.last.buzz.lockedByMe, 'opties: een weggestreepte optie kan niet opnieuw');
+  bo.send({ t: 'buzzAnswer', qid: 't3mc', value: 2 });
+  await bo.state((s) => s.buzz.winnerMe);
+  await sleep(150);
+  ok(admin.last.fullScores.find((x) => x.id === bo.joined.id).perRound[2] === boBefore + 1 && bo.last.buzz.answer === 'Dilo', 'opties: juiste keuze geeft automatisch het punt');
+
   // --- eerlijke buzzer: trage verbinding (hoge ping) die eerder drukt wint van snelle die later drukt
   cmd({ cmd: 'gotoQ', index: 1 });
   await an2.state((s) => s.qIndex === 1);

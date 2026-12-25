@@ -74,7 +74,7 @@ function render() {
     const q = S.question, b = S.buzz;
     if (!q) return set(`<div class="sub">${esc(r.title)}</div><h1>Zet je schrap…</h1>`);
     let status;
-    if (b.lockedByName) status = `<div class="sub">Eerst gebuzzed:</div><div class="who">${esc(b.lockedByName)}</div>`;
+    if (b.lockedByName) status = `<div class="sub">${q.options ? 'Eerst gebuzzed, kiest nu een antwoord:' : 'Eerst gebuzzed:'}</div><div class="who">${esc(b.lockedByName)}</div>`;
     else if (b.open && b.openAt && serverNow() < b.openAt) {
       status = '<div class="who" style="color:var(--gold)">Klaar…</div>';
       clearTimeout(tvWait); tvWait = setTimeout(render, Math.max(0, b.openAt - serverNow()) + 10);
@@ -83,7 +83,7 @@ function render() {
     else if (b.winnerName) status = `${b.answer ? `<div class="sub">Antwoord</div><div class="who" style="color:var(--ok)">${esc(b.answer)}</div>` : ''}<div class="sub">✔ Punt voor ${esc(b.winnerName)}</div>`;
     else status = '<div class="sub">Even luisteren…</div>';
     return set(`<div class="tvhead" style="width:100%"><span class="eyebrow">Ronde ${S.roundIndex + 1} · ${esc(r.title)}</span><span class="pill">Vraag <b>${S.qIndex + 1}</b> van ${S.qCount}</span></div><div class="q">${esc(q.text)}</div>
-      ${q.image ? `<img src="${esc(q.image)}" alt="">` : ''}${q.options && q.options.length ? `<div class="bopts">${q.options.map((o, i) => `<div class="${b.winnerName && b.answer === o ? 'ok' : ''}"><b>${'ABCDEFGH'[i]}</b>${esc(o)}</div>`).join('')}</div>` : ''}${status}
+      ${q.image ? `<img src="${esc(q.image)}" alt="">` : ''}${q.options && q.options.length ? `<div class="bopts">${q.options.map((o, i) => `<div class="${b.winnerName && b.answer === o ? 'ok' : (b.tried || []).includes(i) ? 'gone' : ''}"><b>${'ABCDEFGH'[i]}</b>${esc(o)}</div>`).join('')}</div>` : ''}${status}
       ${b.excludedNames.length ? `<div class="sub">Fout: ${b.excludedNames.map(esc).join(', ')}</div>` : ''}`);
   }
 

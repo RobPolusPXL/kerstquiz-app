@@ -326,7 +326,7 @@ function buildBuzz() {
     <div class="card"><div class="qtext" id="bq"></div><img id="bi" class="qimg" hidden alt=""><div class="bopts" id="bo"></div></div>
     <div class="buzzwrap"><div class="halo"><button class="buzz" id="bz"></button></div><div class="bigstatus" id="bs"></div></div>
     <div id="bsb" style="margin-top:18px"></div></div>`;
-  let active = false, waitT = null, rafId = null;
+  let active = false, waitT = null, rafId = null, mineAt = 0;
   const stopWait = () => { clearTimeout(waitT); if (rafId) cancelAnimationFrame(rafId); rafId = null; };
   // knop meteen live zetten zonder het scherm opnieuw op te bouwen (zo min mogelijk vertraging)
   const goLive = () => {
@@ -344,6 +344,13 @@ function buildBuzz() {
     $('#bz').className = 'buzz other';
     $('#bz').textContent = '…';
   };
+  $('#bo').addEventListener('click', (e) => {
+    const o = e.target.closest('button.opt');
+    if (!o || o.disabled || !S.question || Date.now() - mineAt < 700) return; // vinger stond net nog op de buzzer: dubbeltik telt niet als keuze
+    $('#bo').querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    o.classList.add('sel');
+    sock.send({ t: 'buzzAnswer', qid: S.question.id, value: Number(o.dataset.i) });
+  });
   $('#bz').addEventListener('pointerdown', (e) => { e.preventDefault(); press(); });
   $('#bz').addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } });
 
@@ -357,11 +364,20 @@ function buildBuzz() {
       $('#bq').textContent = q ? q.text : 'De eerste vraag komt eraan…';
       const img = $('#bi');
       if (q && q.image) { img.src = q.image; img.hidden = false; } else img.hidden = true;
-      $('#bo').innerHTML = q && q.options ? q.options.map((o, i) => `<div><b>${'ABCDEFGH'[i]}</b>${esc(o)}</div>`).join('') : '';
+      // was jij eerst, dan zijn de opties knoppen en keurt de app je keuze zelf
+      const mine = q && q.options && b.lockedByMe;
+      const tried = b.tried || [];
+      if (mine && !mineAt) mineAt = Date.now(); else if (!mine) mineAt = 0;
+      $('.halo').hidden = !!mine;
+      $('#bo').className = mine ? 'opts' : 'bopts';
+      const oh = !q || !q.options ? '' : mine
+        ? q.options.map((o, i) => `<button class="opt ${tried.includes(i) ? 'gone' : ''}" data-i="${i}" ${tried.includes(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('')
+        : q.options.map((o, i) => `<div class="${tried.includes(i) ? 'gone' : ''}"><b>${'ABCDEFGH'[i]}</b>${esc(o)}</div>`).join('');
+      if ($('#bo')._h !== oh) { $('#bo')._h = oh; $('#bo').innerHTML = oh; }
       let cls = 'buzz', label, status;
       active = false;
       if (!q) { label = '⏳'; status = 'Wacht op de moderator'; }
-      else if (b.lockedByMe) { cls += ' me'; label = 'JIJ!'; status = 'Jij was eerst! Geef je antwoord.'; }
+      else if (b.lockedByMe) { cls += ' me'; label = 'JIJ!'; status = mine ? 'Jij was eerst! Tik je antwoord aan.' : 'Jij was eerst! Geef je antwoord.'; }
       else if (b.lockedByName) { cls += ' other'; label = '🔒'; status = `${b.lockedByName} was eerst`; }
       else if (b.open && b.excludedMe) { label = '✋'; status = 'Fout, de anderen mogen nu.'; }
       else if (b.open && b.openAt && serverNow() < b.openAt) {

@@ -211,7 +211,7 @@ function buzzerHTML(r, st) {
 
   const mark = b.winner ? (S.points[b.winner] || {})[q.id] : null;
   let status;
-  if (b.lockedByName) status = `<span class="hint">🔔 ${esc(b.lockedByName)} heeft gebuzzed!</span>`;
+  if (b.lockedByName) status = `<span class="hint">🔔 ${esc(b.lockedByName)} heeft gebuzzed!</span>${q.type === 'choice' && q.correct !== null ? ' <span class="mute small">Kiest op zijn gsm, de app keurt zelf. Met ✓ of ✗ kun jij het overnemen.</span>' : ''}`;
   else if (b.open) status = b.openAt && serverNow() < b.openAt ? '🟡 Buzzer opent zo…' : '🟢 Buzzer is open';
   else if (b.winnerName) status = `✔ Juist: ${esc(b.winnerName)} (+${fmtPts(q.points)})`;
   else status = '🔴 Buzzer is dicht';

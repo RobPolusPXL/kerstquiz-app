@@ -343,6 +343,7 @@ function baseView() {
     v.buzz = {
       open: state.buzz.open,
       openAt: state.buzz.openAt,
+      tried: state.buzz.tried || [],
       lockedByName: nameOf(state.buzz.lockedBy),
       winnerName: nameOf(state.buzz.winner),
       answer: state.buzz.winner && q ? (q.type === 'choice' || q.parts || !q.answers.length ? correctText(q) : q.answers[0]) : null, // juist antwoord pas zichtbaar na 'Juist'
@@ -841,6 +842,26 @@ function onMessage(ws, c, msg) {
       if (b.openAt && est < b.openAt - 40) return; // te vroeg gedrukt (voor het geplande openingstijdstip): telt niet, kost niets
       buzzPending.push({ pid: p.id, arrival, rtt, est });
       if (!buzzTimer) buzzTimer = setTimeout(decideBuzz, BUZZ_WINDOW_MS);
+      break;
+    }
+
+    /* buzzerronde met opties: wie eerst buzzte, tikt zijn keuze aan en de app keurt zelf */
+    case 'buzzAnswer': {
+      const p = c.pid && state.players[c.pid];
+      const r = curRound();
+      const q = r && r.mode === 'buzzer' && state.roundState === 'running' ? r.questions[state.qIndex] : null;
+      const i = Number(msg.value);
+      const b = state.buzz;
+      if (!p || !q || q.type !== 'choice' || q.correct === null || b.lockedBy !== p.id || msg.qid !== q.id) return;
+      if (!Number.isInteger(i) || !q.options[i] || (b.tried || []).includes(i)) return;
+      if (i === q.correct) adminCmd({ cmd: 'correct' });
+      else {
+        b.tried = [...(b.tried || []), i];
+        adminCmd({ cmd: 'wrong' });
+        const left = Object.values(state.players).some((x) => isOnline(x.id) && !b.excluded.includes(x.id));
+        if (!left) b.open = false; // iedereen zat fout
+      }
+      changed();
       break;
     }
 

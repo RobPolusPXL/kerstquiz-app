@@ -47,6 +47,10 @@ persistente schijf (ook de standen per jaar staan daar, dus zonder blijft de ran
 
 De moderator kiest het jaar rechtsboven in `/admin`. Vragen, spelers, antwoorden en stand van dat jaar worden geladen; tv en gsm's volgen vanzelf. Na een herstart is het nieuwste jaar (of `QUIZ_YEAR`) weer actief.
 
+## Buzzerronde met opties
+
+Bij een meerkeuzevraag kiest wie eerst buzzte zijn antwoord op zijn gsm en keurt de app zelf. Fout: speler uitgesloten, optie weggestreept, buzzer opnieuw open. Bij open vragen keurt de moderator.
+
 ## Winnaar
 
 Knop "Toon winnaar" in `/admin`: vuurwerk en de naam op de tv, een eigen winnaarsscherm op de gsm van de winnaar en de eindplaats bij de anderen. Verdwijnt vanzelf als de quiz verdergaat.

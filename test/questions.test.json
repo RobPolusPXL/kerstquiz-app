@@ -14,7 +14,8 @@
     ] },
     { "id": "t3", "title": "Buzzer", "mode": "buzzer", "questions": [
       { "type": "text", "text": "Wie schilderde De Nachtwacht?", "answers": ["Rembrandt"] },
-      { "type": "text", "text": "Symbool goud?", "answers": ["Au"] }
+      { "type": "text", "text": "Symbool goud?", "answers": ["Au"] },
+      { "id": "t3mc", "type": "choice", "text": "Welke dino?", "options": ["Raptor", "T-rex", "Dilo"], "correct": 2 }
     ] }
   ]
 }
