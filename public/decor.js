@@ -1,13 +1,13 @@
 'use strict';
 /* tv-decor: lampjes in de kerstbomen en de slee van de kerstman (enkel op het tv-scherm) */
 (function () {
-  const COL = { r: '#ff5a4a', y: '#ffd35c' };
+  const COL = { r: '#ff5a4a', y: '#ffd35c', g: '#5fe3aa', b: '#6ec6ff' };
 
   /* ---- bomen: coördinaten in de tekening van 200 x 130, zelfde plaats als de bomen in style.css ---- */
   /* x y straal kleur: exact op de bolletjes en sterren van de boomtekening */
   const TREES = {
-    left: ['50 39 4.2 y', '55.2 79.8 2.7 r', '37.5 88.2 2.7 r', '64.6 96.6 2.7 y', '122 69 3 y', '125.5 97.2 2.2 r'],
-    right: ['150 23 5 y', '156.2 71 3.2 r', '135.1 81 3.2 r', '167.4 91 3.2 y', '78 65 3 y', '81.7 95 2.2 r', '69.1 101 2.2 r']
+    left: ['50 39 4.2 y', '55.2 79.8 2.75 b', '37.5 88.2 2.75 r', '64.6 96.6 2.7 y', '122 69 3 y', '125.5 97.2 2.25 b'],
+    right: ['150 23 5 y', '156.2 71 3.25 r', '135.1 81 3.25 b', '167.4 91 3.2 y', '78 65 3 y', '81.7 95 2.25 y', '69.1 101 2.2 r']
   };
   for (const side of ['left', 'right']) {
     const box = document.createElement('div');
