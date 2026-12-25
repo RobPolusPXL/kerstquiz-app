@@ -18,8 +18,9 @@ function joinHost() {
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   return local && S.lan ? S.lan + (location.port ? ':' + location.port : '') : location.host;
 }
-function qrSVG(text) {
-  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 8, margin: 16, scalable: true }); } catch (e) { return ''; }
+// als afbeelding (gif), niet als svg: sommige tv-browsers tonen de svg helemaal wit
+function qrImg(text) {
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return `<img src="${q.createDataURL(12, 36)}" alt="QR-code">`; } catch (e) { return ''; }
 }
 
 function render() {
@@ -33,7 +34,7 @@ function render() {
   }
 
   if (!r) {
-    return set(`<h1>🎄 ${esc(S.title)}</h1><div class="join"><div class="qr">${qrSVG('http://' + joinHost())}</div><div><div class="sub">Scan met je gsm of surf naar</div><div class="url">${esc(joinHost())}</div></div></div>
+    return set(`<h1>🎄 ${esc(S.title)}</h1><div class="join"><div class="qr">${qrImg('http://' + joinHost())}</div><div><div class="sub">Scan met je gsm of surf naar</div><div class="url">${esc(joinHost())}</div></div></div>
       <div class="names">${S.names.map((n) => `<span>${esc(n.name)}</span>`).join('')}</div>`);
   }
 
