@@ -213,7 +213,8 @@
           "answers": [
             "Nonkels"
           ],
-          "note": "Rob beeldt uit. Open de buzzer voor je begint."
+          "note": "Rob beeldt uit. Open de buzzer voor je begint.",
+          "manualBuzz": true
         },
         {
           "id": "r3q4",
@@ -226,7 +227,8 @@
             "Compsognathus"
           ],
           "correct": 2,
-          "note": "Rob beeldt uit: kraag openklappen, sissen en spuwen. De kraag en het gif zijn verzonnen voor de film."
+          "note": "Rob beeldt uit: kraag openklappen, sissen en spuwen. De kraag en het gif zijn verzonnen voor de film.",
+          "manualBuzz": true
         },
         {
           "id": "r3q5",

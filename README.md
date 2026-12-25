@@ -47,6 +47,10 @@ persistente schijf (ook de standen per jaar staan daar, dus zonder blijft de ran
 
 De moderator kiest het jaar rechtsboven in `/admin`. Vragen, spelers, antwoorden en stand van dat jaar worden geladen; tv en gsm's volgen vanzelf. Na een herstart is het nieuwste jaar (of `QUIZ_YEAR`) weer actief.
 
+## Automatisch verloop
+
+Staat standaard aan ("Automatisch: aan" in `/admin`). Een ronde start na 5 s met vraag 1, het antwoord verschijnt 3 s na het sluiten, na de laatste vraag volgt na 8 s de stand, en de buzzer opent samen met de vraag. `"manualBuzz": true` bij een vraag: de moderator opent de buzzer zelf (uitbeelden). De grote knop of de spatiebalk doet altijd de volgende stap; "Wacht" houdt een aftelling tegen.
+
 ## Buzzerronde met opties
 
 Bij een meerkeuzevraag kiest wie eerst buzzte zijn antwoord op zijn gsm en keurt de app zelf. Fout: speler uitgesloten, optie weggestreept, buzzer opnieuw open. Bij open vragen keurt de moderator.

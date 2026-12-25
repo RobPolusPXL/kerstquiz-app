@@ -81,6 +81,7 @@ function loadQuiz() {
         type: q.type || (Array.isArray(q.options) ? 'choice' : 'text'),
         text: String(q.text || ''),
         image: q.image || null,
+        manualBuzz: !!q.manualBuzz, // buzzerronde: de moderator opent de buzzer zelf (bv. bij uitbeelden)
         options: Array.isArray(q.options) ? q.options.map(String) : null,
         correct: Number.isInteger(q.correct) ? q.correct : null,
         answers: Array.isArray(q.answers) ? q.answers.map(String) : q.answer ? [String(q.answer)] : [],
@@ -115,7 +116,8 @@ const freshState = () => ({
   showScoreboard: false,
   showWinner: false,
   reveal: {},
-  settings: { maxPlayers: 12, locked: false },
+  introAuto: false,
+  settings: { maxPlayers: 12, locked: false, auto: process.env.QUIZ_AUTO !== '0' },
   adminTokens: []
 });
 
@@ -421,6 +423,7 @@ function adminView() {
   v.t = 'admin';
   v.quiz = quiz;
   v.years = YEAR ? listYears() : [];
+  v.auto = { on: state.settings.auto, at: autoAt, kind: autoAt ? autoKind : null, next: nextStep() };
   v.qIndex = state.qIndex;
   v.buzz = {
     open: state.buzz.open,
@@ -483,8 +486,91 @@ function checkAllLocked() {
   if (online.every((p) => isLocked(p.id, q))) state.qOpen = false;
 }
 function changed() {
+  planAuto();
   saveSoon();
   if (!bcQueued) { bcQueued = true; setImmediate(broadcast); }
+}
+
+/* ----------------------------------------------------- automatisch verloop */
+
+/* De app doet de vaste stappen zelf (settings.auto). 'planAuto' kijkt na elke wijziging of er iets te wachten valt;
+   'next' doet meteen de volgende stap, 'hold' houdt de lopende aftelling tegen. */
+const AUTO_MS = { start: 5000, reveal: 3000, end: 8000 };
+if (process.env.QUIZ_AUTO_FAST) for (const k of Object.keys(AUTO_MS)) AUTO_MS[k] = 400; // tests
+let autoKey = null, autoTimer = null, autoAt = null, autoKind = null;
+function buzzDone() { // buzzervraag afgelopen: gewonnen, of iedereen zat fout
+  const b = state.buzz;
+  return !!b.winner || (!b.open && !b.lockedBy && b.excluded.length > 0);
+}
+function pendingAuto() {
+  const r = curRound();
+  if (!state.settings.auto || state.showWinner || !r) return null;
+  if (state.roundState === 'ready') return state.introAuto ? 'start' : null;
+  if (state.roundState !== 'running' || state.qIndex < 0) return null;
+  const last = state.qIndex === r.questions.length - 1;
+  if (r.mode === 'stepped' && !state.qOpen) return !state.qRevealed ? 'reveal' : last ? 'end' : null;
+  if (r.mode === 'buzzer' && last && buzzDone()) return 'end';
+  return null;
+}
+function planAuto() {
+  const kind = pendingAuto();
+  const key = kind && [kind, YEAR, TEST, state.roundIndex, state.qIndex].join(':');
+  if (key === autoKey) return;
+  clearTimeout(autoTimer);
+  autoKey = key; autoKind = kind; autoAt = null;
+  if (!kind) return;
+  autoAt = Date.now() + AUTO_MS[kind];
+  autoTimer = setTimeout(() => {
+    if (autoKey !== key || pendingAuto() !== kind) return;
+    autoAt = null;
+    doStep();
+    armTimer();
+    changed();
+  }, AUTO_MS[kind]);
+}
+function holdAuto() { clearTimeout(autoTimer); autoAt = null; } // sleutel blijft staan: wordt niet opnieuw gepland
+
+const played = (i) => quiz.rounds[i].questions.some((q) => Object.values(state.answers).some((a) => a[q.id] !== undefined) || Object.values(state.marks).some((m) => m[q.id] !== undefined));
+/* wat is de volgende stap? null = er valt niets te doen (bv. wachten op een buzz) */
+function nextStep() {
+  const r = curRound();
+  const step = (id, label, extra) => Object.assign({ id: [id, state.roundIndex, state.qIndex, state.roundState].join(':'), do: id, label }, extra);
+  const round = (i, id) => step(id, `▶ Start ronde ${i + 1}: ${quiz.rounds[i].title}`, played(i) ? { confirm: 'Deze ronde is al gespeeld. Toch opnieuw starten?' } : null);
+  if (state.showWinner) return null;
+  if (!r) return quiz.rounds.length ? round(0, 'round') : null;
+  if (state.roundState === 'ready') return round(state.roundIndex, 'start');
+  if (state.roundState === 'closed') {
+    if (state.roundIndex + 1 < quiz.rounds.length) return round(state.roundIndex + 1, 'round');
+    return winnerData() ? step('winner', '🎆 Toon winnaar') : null;
+  }
+  if (r.mode === 'paced') return null;
+  const last = state.qIndex >= r.questions.length - 1;
+  const fwd = () => (last ? step('end', state.roundIndex === quiz.rounds.length - 1 ? '🏆 Toon eindstand' : '🏆 Toon tussenstand') : step('question', state.qIndex < 0 ? '▶ Start vraag 1' : `Vraag ${state.qIndex + 2} ▶`));
+  if (state.qIndex < 0) return r.questions.length ? fwd() : null;
+  if (r.mode === 'stepped') return state.qOpen ? step('close', '⏹ Sluit vraag', { mouseOnly: true }) : !state.qRevealed ? step('reveal', '👁 Toon antwoord') : fwd();
+  const b = state.buzz;
+  if (buzzDone()) return fwd();
+  if (b.open || b.lockedBy) return null;
+  return step('buzzer', '🔔 Open buzzer');
+}
+function doStep() {
+  const s = nextStep();
+  if (!s) return;
+  const i = state.roundIndex;
+  switch (s.do) {
+    case 'round':
+      adminCmd({ cmd: 'selectRound', index: i + 1 });
+      if (state.settings.auto) state.introAuto = true; else doStep();
+      break;
+    case 'start': adminCmd({ cmd: 'startRound' }); if (curRound().mode !== 'paced' && state.qIndex < 0) adminCmd({ cmd: 'gotoQ', index: 0 }); break;
+    case 'question': adminCmd({ cmd: 'gotoQ', index: state.qIndex + 1 }); break;
+    case 'close': adminCmd({ cmd: 'closeQ' }); break;
+    case 'reveal': adminCmd({ cmd: 'revealQ' }); break;
+    case 'buzzer': adminCmd({ cmd: 'openBuzzer' }); break;
+    case 'end': adminCmd({ cmd: 'closeRound' }); state.showScoreboard = true; break;
+    case 'winner': adminCmd({ cmd: 'winner', on: true }); break;
+    default:
+  }
 }
 
 /* ----------------------------------------------------------------- timers */
@@ -607,6 +693,8 @@ function adminCmd(msg) {
       if (!Number.isInteger(i) || i < 0 || i >= quiz.rounds.length) return;
       state.roundIndex = i;
       state.roundState = 'ready';
+      state.introAuto = false;
+      if (state.settings.auto) state.showScoreboard = false;
       state.endsAt = null;
       resetLive();
       break;
@@ -618,8 +706,16 @@ function adminCmd(msg) {
       if (r && state.roundState === 'ready') {
         state.roundState = 'running';
         resetLive();
+        state.introAuto = false;
         state.endsAt = r.mode === 'paced' ? Date.now() + r.minutes * 60000 : null;
+        if (state.settings.auto && r.mode !== 'paced') adminCmd({ cmd: 'gotoQ', index: 0 });
       }
+      break;
+    case 'next':
+      { const s = nextStep(); if (s && (!msg.step || msg.step === s.id)) doStep(); } // step: een dubbele klik slaat niets over
+      break;
+    case 'hold':
+      holdAuto();
       break;
     case 'closeRound':
       if (r && (state.roundState === 'running' || state.roundState === 'ready')) {
@@ -662,10 +758,12 @@ function adminCmd(msg) {
     case 'gotoQ': {
       const i = Number(msg.index);
       if (!r || state.roundState !== 'running' || !Number.isInteger(i) || i < 0 || i >= r.questions.length) break;
+      if (state.settings.auto) state.showScoreboard = false;
       if (r.mode === 'buzzer') {
         clearBuzzPending();
         state.qIndex = i;
         state.buzz = freshBuzz();
+        if (state.settings.auto && !r.questions[i].manualBuzz) adminCmd({ cmd: 'openBuzzer' });
       } else if (r.mode === 'stepped') {
         state.qIndex = i;
         state.qOpen = true;
@@ -705,6 +803,7 @@ function adminCmd(msg) {
         state.buzz.margin = {};
         state.buzz.open = true;
         state.buzz.openAt = Date.now() + BUZZ_LEAD_MS;
+        if (!Object.values(state.players).some((x) => isOnline(x.id) && !state.buzz.excluded.includes(x.id))) state.buzz.open = false; // iedereen zat fout
       }
       break;
     case 'addPlayer': {
@@ -733,6 +832,7 @@ function adminCmd(msg) {
     case 'settings':
       if (msg.maxPlayers !== undefined) state.settings.maxPlayers = Math.max(1, Math.min(60, Number(msg.maxPlayers) || 12));
       if (msg.locked !== undefined) state.settings.locked = !!msg.locked;
+      if (msg.auto !== undefined) state.settings.auto = !!msg.auto;
       break;
     case 'winner':
       state.showWinner = !!msg.on && !!winnerData();
@@ -858,8 +958,6 @@ function onMessage(ws, c, msg) {
       else {
         b.tried = [...(b.tried || []), i];
         adminCmd({ cmd: 'wrong' });
-        const left = Object.values(state.players).some((x) => isOnline(x.id) && !b.excluded.includes(x.id));
-        if (!left) b.open = false; // iedereen zat fout
       }
       changed();
       break;

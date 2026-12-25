@@ -126,6 +126,7 @@ function render() {
   setHTML($('#sbBtn'), `<button class="${S.showScoreboard ? 'gold' : ''}" data-cmd="scoreboard" data-b-on="${!S.showScoreboard}">🏆 Scorebord ${S.showScoreboard ? 'verbergen' : 'tonen aan spelers'}</button>`);
   const top = S.fullScores.some((s) => s.total > 0);
   setHTML($('#winBtn'), `<button class="${S.winner ? 'gold' : ''}" data-cmd="winner" data-b-on="${!S.winner}" ${top ? '' : 'disabled'}${!S.winner && S.roundState === 'running' ? ' data-confirm="Er is nog een ronde bezig. Toch de winnaar tonen?"' : ''}>🎆 ${S.winner ? 'Winnaar verbergen' : 'Toon winnaar'}</button>`);
+  setHTML($('#step'), stepHTML());
   setHTML($('#ctl'), ctlHTML());
   setHTML($('#pl'), playersHTML());
   setHTML($('#sbd'), scoresHTML());
@@ -134,6 +135,26 @@ function render() {
   if (document.activeElement !== mp) mp.value = S.settings.maxPlayers;
   tick();
 }
+
+/* de grote knop: altijd de volgende stap (ook met de spatiebalk) */
+const AUTO_TXT = { start: 'Vraag 1 start', reveal: 'Antwoord verschijnt', end: 'De stand verschijnt' };
+function stepHTML() {
+  const a = S.auto, n = a.next, r = curRound();
+  const wait = S.winner ? '🎆 De winnaar staat op het scherm' : r && r.mode === 'buzzer' && S.buzz.lockedBy ? '🔔 Keur het antwoord hieronder' : r && r.mode === 'buzzer' && S.roundState === 'running' ? '🔔 Wachten op een buzz…' : r && S.roundState === 'running' ? 'Ronde bezig' : 'Geen volgende stap';
+  return `<button class="nextbtn" ${n ? `data-cmd="next" data-step="${esc(n.id)}"${n.confirm ? ` data-confirm="${esc(n.confirm)}"` : ''}` : 'disabled'}>${n ? esc(n.label) : wait}${n && !n.mouseOnly ? ' <small>spatiebalk</small>' : ''}</button>
+    <div class="row wrap-r stepinfo">${a.at ? `<span>${AUTO_TXT[a.kind]} over <b id="autoLeft"></b></span><button class="sm" data-cmd="hold">⏸ Wacht</button>` : ''}
+    <button class="sm ${a.on ? 'gold' : 'ghost'}" data-cmd="settings" data-b-auto="${!a.on}">Automatisch: ${a.on ? 'aan' : 'uit'}</button></div>`;
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key !== ' ' && e.key !== 'PageDown') return;
+  if (!S || $('#dash').hidden || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  e.preventDefault();
+  if (e.target.tagName === 'BUTTON') e.target.blur();
+  const n = S.auto.next;
+  if (e.repeat || !n || n.mouseOnly) return; // een open vraag sluit je niet per ongeluk
+  if (n.confirm && !confirm(n.confirm)) return;
+  sock.send({ t: 'cmd', cmd: 'next', step: n.id });
+});
 
 function ctlHTML() {
   const rounds = S.quiz.rounds;
@@ -313,6 +334,8 @@ function renderAnswers() {
 }
 
 function tick() {
+  const al = $('#autoLeft');
+  if (al && S && S.auto.at) al.textContent = Math.max(1, Math.ceil((S.auto.at - serverNow()) / 1000)) + ' s';
   const el = $('#adTimer');
   if (!el || !S || !S.endsAt) return;
   const left = S.endsAt - serverNow();

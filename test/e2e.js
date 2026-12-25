@@ -16,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function startServer() {
   return new Promise((resolve) => {
-    server = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR, ADMIN_PASSWORD: PW, QUESTIONS_FILE: path.join(__dirname, 'questions.test.json') } });
+    server = spawn('node', [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR, ADMIN_PASSWORD: PW, QUIZ_AUTO: '0', QUIZ_AUTO_FAST: '1', QUESTIONS_FILE: path.join(__dirname, 'questions.test.json') } });
     server.stdout.on('data', (d) => { if (String(d).includes('draait op')) resolve(); });
     server.stderr.on('data', (d) => process.stderr.write(d));
   });
@@ -305,6 +305,42 @@ async function player(name, token) {
   const lk = await admin.state((s) => s.buzz.lockedBy);
   ok(lk.buzz.lockedBy === an2.joined.id, `latency-compensatie: trage maar eerdere buzz wint (${JSON.stringify(lk.buzz.log)})`);
   ok(lk.buzz.log.length === 2 && lk.buzz.log[0].delta === 0, 'moderator ziet de buzzvolgorde met verschillen');
+
+  // --- automatisch verloop
+  an2.spDelay = 0;
+  cmd({ cmd: 'settings', auto: true });
+  cmd({ cmd: 'selectRound', index: 1 });
+  await sleep(600);
+  ok(admin.last.roundState === 'ready', 'auto: een ronde klaarzetten start ze niet vanzelf');
+  cmd({ cmd: 'startRound' });
+  await an2.state((s) => s.qIndex === 0 && s.qOpen);
+  ok(true, 'auto: starten opent meteen vraag 1');
+  cmd({ cmd: 'closeQ' });
+  await an2.state((s) => s.qRevealed);
+  ok(true, 'auto: antwoord verschijnt vanzelf na sluiten');
+  await sleep(700);
+  ok(an2.last.qIndex === 0, 'auto: de volgende vraag wacht op de moderator');
+  const stepId = admin.last.auto.next.id;
+  cmd({ cmd: 'next', step: stepId }); cmd({ cmd: 'next', step: stepId });
+  await an2.state((s) => s.qIndex === 1 && s.qOpen);
+  await sleep(200);
+  ok(an2.last.qIndex === 1 && an2.last.qOpen, 'auto: dubbel klikken slaat geen stap over');
+  cmd({ cmd: 'closeQ' });
+  await admin.state((s) => s.auto.at);
+  cmd({ cmd: 'hold' });
+  await sleep(700);
+  ok(!an2.last.qRevealed && !admin.last.auto.at, 'auto: "Wacht" houdt het antwoord tegen');
+  cmd({ cmd: 'gotoQ', index: 2 });
+  await an2.state((s) => s.qIndex === 2 && s.qOpen);
+  cmd({ cmd: 'closeQ' });
+  await an2.state((s) => s.roundState === 'closed' && s.showScoreboard, 4000);
+  ok(true, 'auto: na de laatste vraag sluit de ronde en verschijnt de stand');
+  cmd({ cmd: 'settings', auto: false });
+  cmd({ cmd: 'selectRound', index: 2 });
+  cmd({ cmd: 'startRound' });
+  await an2.state((s) => s.roundIndex === 2 && s.roundState === 'running');
+  await sleep(300);
+  ok(an2.last.qIndex === undefined || an2.last.qIndex < 0, 'auto uit: alles weer met de hand');
 
   // --- persistentie over herstart
   await sleep(400);

@@ -382,3 +382,10 @@ html.testmode::after { content: "TEST"; position: fixed; right: 10px; bottom: 10
 /* buzzerronde: optie die al fout gekozen is */
 .bopts .gone, .opt.gone { opacity: .4; text-decoration: line-through; }
 .halo[hidden] { display: none; }
+
+/* moderator: grote knop voor de volgende stap */
+.stepbar { position: sticky; top: 0; z-index: 6; padding: 10px 0 12px; margin-bottom: 4px; background: var(--bg, #0b3a2d); }
+.nextbtn { width: 100%; min-height: 68px; font-size: 1.45rem; font-weight: 800; background: var(--red); color: #fff; }
+.nextbtn:disabled { background: var(--card2); color: var(--mute); }
+.nextbtn small { font-size: .8rem; font-weight: 600; opacity: .75; margin-left: 10px; }
+.stepinfo { margin-top: 8px; justify-content: flex-end; min-height: 34px; } .stepinfo > span { margin-right: auto; font-weight: 700; color: var(--gold); }
