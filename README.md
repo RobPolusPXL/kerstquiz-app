@@ -18,7 +18,7 @@ Op één wifi spelen: spelers openen `http://<ip-van-je-laptop>:3000`.
 
 ## Vragen
 
-Elk jaar heeft een eigen bestand: `quizzes/<jaar>.json` (3 rondes). Het hoogste jaar is actief, of zet `QUIZ_YEAR=2026`.
+Elk jaar heeft een eigen bestand: `quizzes/<jaar>.json` (3 rondes). Het huidige jaar is actief (bestaat dat niet, dan het laatste jaar daarvoor), dus latere jaren kunnen al klaarstaan. Of zet `QUIZ_YEAR=2026`.
 Pas aan en klik in `/admin` op "Vragen herladen". `quizzes/2025.json` is een archief (`"archief": true`): daar wordt geen stand van bewaard.
 Per jaar heeft de spelstatus een eigen bestand (`data/state-<jaar>.json`) en wordt de stand bewaard in `data/standings-<jaar>.json`.
 De algemene ranking over alle jaren staat op `/ranking` (opgebouwd uit die standen, spelers worden op naam samengevoegd).
@@ -45,7 +45,7 @@ persistente schijf (ook de standen per jaar staan daar, dus zonder blijft de ran
 
 ## Jaar kiezen
 
-De moderator kiest het jaar rechtsboven in `/admin`. Vragen, spelers, antwoorden en stand van dat jaar worden geladen; tv en gsm's volgen vanzelf. Na een herstart is het nieuwste jaar (of `QUIZ_YEAR`) weer actief.
+De moderator kiest het jaar rechtsboven in `/admin`. Vragen, spelers, antwoorden en stand van dat jaar worden geladen; tv en gsm's volgen vanzelf. Na een herstart is het huidige jaar (of `QUIZ_YEAR`) weer actief.
 
 ## Automatisch verloop
 

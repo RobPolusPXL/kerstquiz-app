@@ -1,0 +1,24 @@
+{
+  "title": "Kerstquiz 2027",
+  "rounds": [
+    {
+      "id": "r1",
+      "title": "Algemene kennis",
+      "mode": "stepped",
+      "minutes": 15,
+      "seconds": 45,
+      "intro": "We gaan vraag per vraag. Antwoord binnen de tijd.",
+      "questions": [
+        {
+          "id": "r1q1",
+          "type": "text",
+          "text": "Welk land ligt als enige in alle vier de halfronden?",
+          "answers": [
+            "Kiribati"
+          ],
+          "note": "Kiribati ligt zowel op het noordelijk, zuidelijk, oostelijk als westelijk halfrond."
+        }
+      ]
+    }
+  ]
+}

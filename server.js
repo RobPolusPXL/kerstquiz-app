@@ -22,7 +22,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const QUIZZES_DIR = path.join(__dirname, 'quizzes');
 
 /* Elk jaar heeft een eigen vragenbestand (quizzes/<jaar>.json) en een eigen spelstatus (data/state-<jaar>.json).
-   Actief jaar: QUIZ_YEAR, anders het hoogste jaar in quizzes/. Met QUESTIONS_FILE kan een los bestand gebruikt worden (tests). */
+   Actief jaar: QUIZ_YEAR, anders het huidige jaar, of het laatste jaar daarvoor (een later jaar kan dus al klaarstaan). Met QUESTIONS_FILE kan een los bestand gebruikt worden (tests). */
 function listYears() {
   try { return fs.readdirSync(QUIZZES_DIR).map((f) => (f.match(/^(\d{4})\.json$/) || [])[1]).filter(Boolean).map(Number).sort((a, b) => a - b); } catch (e) { return []; }
 }
@@ -30,7 +30,7 @@ let YEAR = null;
 let QUESTIONS_FILE = process.env.QUESTIONS_FILE || null;
 if (!QUESTIONS_FILE) {
   const years = listYears();
-  YEAR = Number(process.env.QUIZ_YEAR) || years[years.length - 1] || null;
+  YEAR = Number(process.env.QUIZ_YEAR) || years.filter((y) => y <= new Date().getFullYear()).pop() || years[0] || null;
   if (!YEAR) { console.error('[kerstquiz] Geen vragenbestand gevonden in quizzes/'); process.exit(1); }
   QUESTIONS_FILE = path.join(QUIZZES_DIR, `${YEAR}.json`);
 } else if (process.env.QUIZ_YEAR) YEAR = Number(process.env.QUIZ_YEAR);

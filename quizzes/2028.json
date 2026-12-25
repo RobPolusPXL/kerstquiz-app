@@ -1,0 +1,28 @@
+{
+  "title": "Kerstquiz 2028",
+  "rounds": [
+    {
+      "id": "r1",
+      "title": "Algemene kennis",
+      "mode": "stepped",
+      "minutes": 15,
+      "seconds": 45,
+      "intro": "We gaan vraag per vraag. Antwoord binnen de tijd.",
+      "questions": [
+        {
+          "id": "r1q1",
+          "type": "text",
+          "text": "Kiribati heeft een eiland dat Kiritimati heet. Wat betekent die naam?",
+          "answers": [
+            "Kerstmis",
+            "Kerst",
+            "Christmas",
+            "Kersteiland",
+            "Christmas Island"
+          ],
+          "note": "'ti' klinkt als 's': Kiritimati spreek je ongeveer uit als 'Kirisimas', van het Engelse Christmas."
+        }
+      ]
+    }
+  ]
+}
