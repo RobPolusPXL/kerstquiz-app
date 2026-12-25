@@ -199,19 +199,6 @@
             "iPhone Air Fold"
           ],
           "correct": 0
-        },
-        {
-          "id": "r2q12",
-          "type": "choice",
-          "text": "In december maakte Spotify zijn jaarlijst bekend. Welk nummer werd dit jaar wereldwijd het meest gestreamd?",
-          "options": [
-            "Beauty and a Beat – Justin Bieber & Nicki Minaj",
-            "back to friends – sombr",
-            "End of Beginning – Djo",
-            "Babydoll – Dominic Fike"
-          ],
-          "correct": 2,
-          "note": "Spotify Wrapped, 2 december 2026: 1. End of Beginning (Djo), 2. Babydoll (Dominic Fike), 3. back to friends (sombr), 4. Beauty and a Beat (Justin Bieber & Nicki Minaj). Djo is Joe Keery, Steve uit Stranger Things; het nummer dateert van 2022."
         }
       ]
     },
