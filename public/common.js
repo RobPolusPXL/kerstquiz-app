@@ -117,6 +117,7 @@ function scoreboardHTML(rows, meId) {
       pos.forEach(([x, y], k) => {
         const el = document.createElement('i');
         el.innerHTML = '<b></b>';
+        if (k % 4 === 1) el.firstChild.style.setProperty('--c', '#fff2a8'); // lichtere gloed, anders oogt geel op groen bruin
         el.style.left = tiles * 390 + x + 'px';
         el.style.top = y + 'px';
         el.style.setProperty('--c', col[k % 4]);

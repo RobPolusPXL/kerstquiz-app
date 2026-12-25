@@ -321,9 +321,9 @@ button.seg::after { content: ""; position: absolute; inset: -10px -1px; }
 #lights i { position: absolute; width: 9px; height: 13px; margin: -6px 0 0 -4.5px; border-radius: 50%; background: var(--c); }
 #lights i::before { content: ""; position: absolute; left: 2.5px; top: -5px; width: 4px; height: 6px; border-radius: 1px; background: #8aa497; }
 /* gloed: volle kleur in lagen, geen verloop en geen wit (gaf zwarte vlekken op de tv-browser); het lampje zelf blijft altijd gekleurd */
-#lights i b, .treelights i b { position: absolute; border-radius: 50%; background: var(--c); opacity: .3; animation: twinkle var(--d) ease-in-out var(--w) infinite; }
+#lights i b { position: absolute; border-radius: 50%; background: var(--c); opacity: .3; animation: twinkle var(--d) ease-in-out var(--w) infinite; }
 #lights i b { left: -5.5px; top: -3.5px; width: 20px; height: 20px; }
-#lights i b::after, .treelights i b::after { content: ""; position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; border-radius: 50%; background: var(--c); opacity: .45; }
+#lights i b::after { content: ""; position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; border-radius: 50%; background: var(--c); opacity: .45; }
 @keyframes twinkle { 0%, 100% { opacity: .5; } 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #lights i b { animation: none; } }
 
@@ -338,7 +338,11 @@ button.seg::after { content: ""; position: absolute; inset: -10px -1px; }
 .treelights.left { left: 6px; } .treelights.right { right: 6px; }
 @media (min-width: 700px) { .treelights { bottom: 22px; width: 320px; height: 208px; } .treelights.left { left: 20px; } .treelights.right { right: 20px; } }
 .treelights i { position: absolute; border-radius: 50%; background: var(--c); }
-.treelights i b { left: -55%; top: -55%; width: 210%; height: 210%; }
+.treelights i { animation: bulb var(--d) ease-in-out var(--w) infinite; }
+/* glinstering: volle lichte kleur, nooit doorzichtig (doorzichtig geel op groen wordt bruin) */
+.treelights i b { position: absolute; left: -75%; top: -75%; width: 250%; height: 250%; background: var(--l); -webkit-clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); animation: glint var(--d) ease-in-out var(--w) infinite; }
+@keyframes bulb { 0%, 100% { transform: scale(1.25); } 50% { transform: scale(.95); } }
+@keyframes glint { 0%, 100% { transform: scale(1) rotate(0deg); } 40%, 60% { transform: scale(0) rotate(25deg); } }
 
 /* tv-decor: slee, links in beeld en rechts eruit, boven de vraag en achter alle tekst */
 #sleigh { position: fixed; left: 0; top: 0; width: 29vw; height: 7.25vw; z-index: -1; pointer-events: none; transform: translate(-31vw, 11vh); animation: sleigh 40s linear 3s infinite; }
@@ -348,4 +352,7 @@ button.seg::after { content: ""; position: absolute; inset: -10px -1px; }
   34%, 100% { transform: translate(102vw, 6vh) rotate(-2deg); }
 }
 @keyframes sleighbob { from { transform: translateY(-.7vh); } to { transform: translateY(.7vh); } }
-@media (prefers-reduced-motion: reduce) { #sleigh { display: none; } .treelights i b { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #sleigh { display: none; } .treelights i, .treelights i b { animation: none; } }
+
+/* de pagina is zelf al donker: zo laat een browser met geforceerde donkere modus de kleuren met rust (wit werd zwart, geel werd bruin) */
+:root { color-scheme: dark; }

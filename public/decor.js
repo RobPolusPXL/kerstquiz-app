@@ -2,6 +2,7 @@
 /* tv-decor: lampjes in de kerstbomen en de slee van de kerstman (enkel op het tv-scherm) */
 (function () {
   const COL = { r: '#ff5a4a', y: '#ffd35c', g: '#5fe3aa', b: '#6ec6ff' };
+  const LIGHT = { r: '#ffc4bc', y: '#fff6c9', g: '#d5ffec', b: '#dff3ff' };
 
   /* ---- bomen: coördinaten in de tekening van 200 x 130, zelfde plaats als de bomen in style.css ---- */
   /* x y straal kleur: exact op de bolletjes en sterren van de boomtekening */
@@ -19,6 +20,7 @@
       el.style.left = (x - r) / 2 + '%'; el.style.top = (y - r) / 1.3 + '%';
       el.style.width = r + '%'; el.style.height = r * 2 / 1.3 + '%';
       el.style.setProperty('--c', COL[c]);
+      el.style.setProperty('--l', LIGHT[c]);
       el.style.setProperty('--d', (1.6 + Math.random() * 2.4).toFixed(2) + 's');
       el.style.setProperty('--w', (-Math.random() * 4).toFixed(2) + 's');
       box.appendChild(el);
