@@ -238,6 +238,19 @@
             "Nonkels"
           ],
           "note": "Rob beeldt uit. Open de buzzer voor je begint."
+        },
+        {
+          "id": "r3q4",
+          "type": "choice",
+          "text": "Welke dinosaurus uit Jurassic Park beeld ik uit?",
+          "options": [
+            "Velociraptor",
+            "Gallimimus",
+            "Dilophosaurus",
+            "Compsognathus"
+          ],
+          "correct": 2,
+          "note": "Rob beeldt uit: kraag openklappen, sissen en spuwen. De kraag en het gif zijn verzonnen voor de film."
         }
       ]
     }

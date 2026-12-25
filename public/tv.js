@@ -65,7 +65,7 @@ function render() {
     else if (b.winnerName) status = `${b.answer ? `<div class="sub">Antwoord</div><div class="who" style="color:var(--ok)">${esc(b.answer)}</div>` : ''}<div class="sub">✔ Punt voor ${esc(b.winnerName)}</div>`;
     else status = '<div class="sub">Even luisteren…</div>';
     return set(`<div class="tvhead" style="width:100%"><span class="eyebrow">Ronde ${S.roundIndex + 1} · ${esc(r.title)}</span><span class="pill">Vraag <b>${S.qIndex + 1}</b> van ${S.qCount}</span></div><div class="q">${esc(q.text)}</div>
-      ${q.image ? `<img src="${esc(q.image)}" alt="">` : ''}${status}
+      ${q.image ? `<img src="${esc(q.image)}" alt="">` : ''}${q.options && q.options.length ? `<div class="bopts">${q.options.map((o, i) => `<div class="${b.winnerName && b.answer === o ? 'ok' : ''}"><b>${'ABCDEFGH'[i]}</b>${esc(o)}</div>`).join('')}</div>` : ''}${status}
       ${b.excludedNames.length ? `<div class="sub">Fout: ${b.excludedNames.map(esc).join(', ')}</div>` : ''}`);
   }
 

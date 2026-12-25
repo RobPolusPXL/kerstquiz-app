@@ -274,7 +274,7 @@ function buildPaced() {
 function buildBuzz() {
   app.innerHTML = `<div class="wrap">
     <div class="head"><div class="row"><div class="grow"><div class="eyebrow" id="bh0"></div><div class="pname">${esc(S.me.name)}</div></div><div class="pill plain" id="bh"></div></div></div>
-    <div class="card"><div class="qtext" id="bq"></div><img id="bi" class="qimg" hidden alt=""></div>
+    <div class="card"><div class="qtext" id="bq"></div><img id="bi" class="qimg" hidden alt=""><div class="bopts" id="bo"></div></div>
     <div class="buzzwrap"><div class="halo"><button class="buzz" id="bz"></button></div><div class="bigstatus" id="bs"></div></div>
     <div id="bsb" style="margin-top:18px"></div></div>`;
   let active = false, waitT = null, rafId = null;
@@ -308,6 +308,7 @@ function buildBuzz() {
       $('#bq').textContent = q ? q.text : 'De eerste vraag komt eraan…';
       const img = $('#bi');
       if (q && q.image) { img.src = q.image; img.hidden = false; } else img.hidden = true;
+      $('#bo').innerHTML = q && q.options ? q.options.map((o, i) => `<div><b>${'ABCDEFGH'[i]}</b>${esc(o)}</div>`).join('') : '';
       let cls = 'buzz', label, status;
       active = false;
       if (!q) { label = '⏳'; status = 'Wacht op de moderator'; }
