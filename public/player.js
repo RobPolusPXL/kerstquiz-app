@@ -88,6 +88,7 @@ function render() {
   if (!S) return;
   let key;
   if (!S.me) key = resuming ? 'resuming' : 'join';
+  else if (S.winner) key = 'winner';
   else if (S.roundIndex < 0) key = 'lobby';
   else {
     const r = S.rounds[S.roundIndex];
@@ -97,11 +98,13 @@ function render() {
     else if (r.mode === 'stepped' && S.roundState === 'running') key = 'step' + S.roundIndex;
     else key = 'closed' + S.roundIndex + (S.review ? 'r' : '');
   }
+  fireworks(key === 'winner' && S.winner.ids.includes(S.me.id));
   if (key !== screen.key) {
     screen.destroy();
     window.scrollTo(0, 0);
     if (key === 'resuming') screen = simple(() => '<p class="mute center">Verbinden…</p>');
     else if (key === 'join') screen = buildJoin();
+    else if (key === 'winner') screen = simple(winnerHTML);
     else if (key === 'lobby') screen = simple(lobbyHTML);
     else if (key.startsWith('ready')) screen = simple(readyHTML);
     else if (key.startsWith('paced')) screen = buildPaced();
@@ -134,6 +137,16 @@ function readyHTML() {
     <p>${r.mode === 'buzzer' ? 'Buzzerronde: wie het eerst drukt, mag antwoorden.' : r.mode === 'stepped' ? `${r.count} vragen, vraag per vraag` : `${r.count} vragen · ${r.minutes} minuten`}</p>
     ${r.intro ? `<p class="mute">${esc(r.intro)}</p>` : ''}
     <p class="hint">Even wachten tot de moderator start…</p></div>${sbCard()}`;
+}
+
+function winnerHTML() {
+  const w = S.winner, me = S.myScore, won = w.ids.includes(S.me.id);
+  if (won) {
+    return `<div class="wrap winner me"><div class="wcup">🏆</div><div class="wname">${w.ids.length > 1 ? 'Jij bent een van de winnaars!' : 'Jij bent de winnaar!'}</div>
+      <p>Gefeliciteerd, <b>${esc(S.me.name)}</b>!</p><div class="wpts">${ptsText(me.total)}</div><p class="mute">${esc(w.title)}</p></div>`;
+  }
+  return `<div class="wrap winner"><p class="mute">${w.names.length > 1 ? 'De winnaars' : 'De winnaar'} van ${esc(w.title)}</p><div class="wname">${esc(joinNames(w.names))}</div>
+    <div class="card center"><p>Jij werd <b>${me.rank}e</b> van ${me.of}</p><div class="wpts">${ptsText(me.total)}</div><p class="mute">Bedankt om mee te doen!</p></div></div>`;
 }
 
 function closedHTML() {

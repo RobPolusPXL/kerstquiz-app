@@ -28,6 +28,13 @@ function render() {
   document.documentElement.classList.toggle('testmode', !!S.test);
   const r = S.roundIndex >= 0 ? S.rounds[S.roundIndex] : null;
 
+  fireworks(!!S.winner);
+  if (S.winner) {
+    const w = S.winner;
+    return set(`<div class="winner"><div class="sub">${w.names.length > 1 ? 'De winnaars' : 'De winnaar'} van ${esc(w.title)}</div>
+      <div class="wname${joinNames(w.names).length > 16 ? ' long' : ''}">${esc(joinNames(w.names))}</div><div class="wpts">🏆 ${ptsText(w.total)}</div><div class="sub">Gefeliciteerd!</div></div>`);
+  }
+
   // Scorebord heeft altijd voorrang als de moderator het toont.
   if (S.showScoreboard && S.scoreboard && !(r && r.mode === 'buzzer' && S.roundState === 'running' && S.buzz && (S.buzz.open || S.buzz.lockedByName)) && !(r && r.mode === 'stepped' && S.roundState === 'running' && S.qOpen)) {
     const sb = S.scoreboard.slice(0, 10);

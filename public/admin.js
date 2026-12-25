@@ -117,6 +117,8 @@ function render() {
   const busy = S.roundState === 'running' && !S.test ? ' data-confirm="Er is een ronde bezig. Toch naar de testmodus?"' : S.test ? ' data-confirm="Testmodus stoppen? Alle testgegevens worden gewist en je echte quiz komt terug."' : '';
   setHTML($('#testBtn'), S.year ? `<button class="${S.test ? 'gold' : ''}" data-cmd="testMode" data-b-on="${!S.test}"${busy}>🧪 ${S.test ? 'Testmodus stoppen' : 'Testmodus'}</button>` : '');
   setHTML($('#sbBtn'), `<button class="${S.showScoreboard ? 'gold' : ''}" data-cmd="scoreboard" data-b-on="${!S.showScoreboard}">🏆 Scorebord ${S.showScoreboard ? 'verbergen' : 'tonen aan spelers'}</button>`);
+  const top = S.fullScores.some((s) => s.total > 0);
+  setHTML($('#winBtn'), `<button class="${S.winner ? 'gold' : ''}" data-cmd="winner" data-b-on="${!S.winner}" ${top ? '' : 'disabled'}${!S.winner && S.roundState === 'running' ? ' data-confirm="Er is nog een ronde bezig. Toch de winnaar tonen?"' : ''}>🎆 ${S.winner ? 'Winnaar verbergen' : 'Toon winnaar'}</button>`);
   setHTML($('#ctl'), ctlHTML());
   setHTML($('#pl'), playersHTML());
   setHTML($('#sbd'), scoresHTML());

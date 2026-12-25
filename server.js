@@ -113,6 +113,7 @@ const freshState = () => ({
   locks: {},
   marks: {},
   showScoreboard: false,
+  showWinner: false,
   reveal: {},
   settings: { maxPlayers: 12, locked: false },
   adminTokens: []
@@ -319,6 +320,7 @@ function baseView() {
     roundState: state.roundState,
     endsAt: state.endsAt,
     showScoreboard: state.showScoreboard,
+    winner: state.showWinner ? winnerData() : null,
     scoreboard: state.showScoreboard ? computeScores().map((s) => ({ id: s.id, name: s.name, total: s.total, rank: s.rank })) : null,
     former: freeFormer(),
     names: Object.values(state.players).map((p) => ({ name: p.name, online: isOnline(p.id) })),
@@ -350,11 +352,18 @@ function baseView() {
   return v;
 }
 
+function winnerData() {
+  const rows = computeScores();
+  const top = rows.filter((s) => s.rank === 1 && s.total > 0);
+  return top.length ? { ids: top.map((s) => s.id), names: top.map((s) => s.name), total: top[0].total, title: quiz.title } : null;
+}
+
 function playerView(c) {
   const v = baseView();
   const me = c.pid && state.players[c.pid];
   v.me = me ? { id: me.id, name: me.name } : null;
   if (!me) return v;
+  if (v.winner) { const s = computeScores().find((x) => x.id === me.id); v.myScore = { rank: s.rank, total: s.total, of: Object.keys(state.players).length }; }
   const r = curRound();
   if (r && r.mode === 'paced' && state.roundState === 'running') {
     v.questions = r.questions.map(pubQ);
@@ -588,6 +597,7 @@ const cleanName = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 24
 const findByName = (name) => Object.values(state.players).find((p) => p.name.toLowerCase() === name.toLowerCase());
 
 function adminCmd(msg) {
+  if (['selectRound', 'lobby', 'startRound', 'gotoQ', 'reset'].includes(msg.cmd)) state.showWinner = false; // de quiz gaat verder
   const r = curRound();
   const cur = r && r.questions[state.qIndex];
   switch (msg.cmd) {
@@ -640,6 +650,7 @@ function adminCmd(msg) {
       break;
     case 'scoreboard':
       state.showScoreboard = !!msg.on;
+      if (msg.on) state.showWinner = false;
       break;
     case 'reveal':
       if (msg.roundId) state.reveal[msg.roundId] = !!msg.on;
@@ -711,6 +722,10 @@ function adminCmd(msg) {
     case 'settings':
       if (msg.maxPlayers !== undefined) state.settings.maxPlayers = Math.max(1, Math.min(60, Number(msg.maxPlayers) || 12));
       if (msg.locked !== undefined) state.settings.locked = !!msg.locked;
+      break;
+    case 'winner':
+      state.showWinner = !!msg.on && !!winnerData();
+      if (state.showWinner) state.showScoreboard = false;
       break;
     case 'setYear':
       switchYear(Number(msg.year));
