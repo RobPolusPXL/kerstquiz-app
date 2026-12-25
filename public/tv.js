@@ -25,6 +25,7 @@ function qrImg(text) {
 
 function render() {
   if (!S) return;
+  document.documentElement.classList.toggle('testmode', !!S.test);
   const r = S.roundIndex >= 0 ? S.rounds[S.roundIndex] : null;
 
   // Scorebord heeft altijd voorrang als de moderator het toont.

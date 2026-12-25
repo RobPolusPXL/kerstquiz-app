@@ -34,7 +34,8 @@ if (!QUESTIONS_FILE) {
   if (!YEAR) { console.error('[kerstquiz] Geen vragenbestand gevonden in quizzes/'); process.exit(1); }
   QUESTIONS_FILE = path.join(QUIZZES_DIR, `${YEAR}.json`);
 } else if (process.env.QUIZ_YEAR) YEAR = Number(process.env.QUIZ_YEAR);
-const stateFileOf = (y) => path.join(DATA_DIR, y ? `state-${y}.json` : 'state.json');
+let TEST = false; // testmodus: aparte wegwerpdata, geen eindstand en niets naar Firebase
+const stateFileOf = (y, test) => (test ? path.join(DATA_DIR, 'test', `state-${y}.json`) : path.join(DATA_DIR, y ? `state-${y}.json` : 'state.json'));
 let STATE_FILE = stateFileOf(YEAR);
 let ARCHIEF = false; // archiefjaren (zoals 2025) houden geen stand bij
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -131,7 +132,7 @@ function loadState() {
 }
 
 function cloudData() {
-  if (!YEAR || ARCHIEF) return null;
+  if (!YEAR || ARCHIEF || TEST) return null;
   return { year: YEAR, title: quiz.title, players: standingRows(), state };
 }
 
@@ -142,7 +143,7 @@ function saveSoon() {
 }
 function saveNow() {
   try {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
     const tmp = STATE_FILE + '.tmp';
     fs.writeFileSync(tmp, JSON.stringify(state));
     fs.renameSync(tmp, STATE_FILE);
@@ -234,7 +235,7 @@ function computeScores() {
 /* ------------------------------------------------ stand per jaar + ranking */
 
 function writeStandings() {
-  if (!YEAR || ARCHIEF || !Object.keys(state.players).length) return;
+  if (!YEAR || ARCHIEF || TEST || !Object.keys(state.players).length) return;
   const players = standingRows();
   const file = path.join(DATA_DIR, `standings-${YEAR}.json`);
   fs.writeFileSync(file + '.tmp', JSON.stringify({ year: YEAR, title: quiz.title, updated: new Date().toISOString(), players }));
@@ -310,6 +311,8 @@ function baseView() {
     now: Date.now(),
     title: quiz.title,
     year: YEAR,
+    test: TEST,
+    scope: scope(),
     lan: LAN_IP,
     rounds: quiz.rounds.map((x) => ({ id: x.id, title: x.title, mode: x.mode, minutes: x.minutes, count: x.questions.length, intro: x.intro })),
     roundIndex: state.roundIndex,
@@ -480,30 +483,33 @@ let roundTimer = null;
 /* Moderator kiest een ander jaar: vragen, spelers, antwoorden en stand van dat jaar worden geladen; tv en gsm's volgen vanzelf.
    Het huidige jaar wordt eerst bewaard. Na een herstart is weer het nieuwste jaar actief. */
 let switching = false;
-async function switchYear(y) {
-  if (switching || !YEAR || y === YEAR || !listYears().includes(y)) return;
+const scope = () => (TEST ? 'test' : YEAR ? String(YEAR) : null); // waarvoor een aanmelding op een gsm geldt
+async function switchYear(y, test = TEST) {
+  if (switching || !YEAR || (y === YEAR && test === TEST) || !listYears().includes(y)) return;
   switching = true;
-  const old = { YEAR, QUESTIONS_FILE, STATE_FILE };
+  const old = { YEAR, QUESTIONS_FILE, STATE_FILE, TEST };
   try {
     const file = path.join(QUIZZES_DIR, `${y}.json`);
     const raw = JSON.parse(fs.readFileSync(file, 'utf8')); // ongeldig bestand: niet wisselen
-    if (!raw.archief) await cloud.restore({ year: y, dataDir: DATA_DIR, stateFile: stateFileOf(y) });
+    if (!raw.archief && !test) await cloud.restore({ year: y, dataDir: DATA_DIR, stateFile: stateFileOf(y) });
     clearTimeout(saveTimer);
     saveNow();
     const push = cloudData();
     if (push) cloud.flush(() => Object.assign({}, push, { state: JSON.parse(JSON.stringify(push.state)) }));
     clearBuzzPending();
     const tokens = state.adminTokens;
-    YEAR = y; QUESTIONS_FILE = file; STATE_FILE = stateFileOf(y);
+    YEAR = y; QUESTIONS_FILE = file; TEST = test; STATE_FILE = stateFileOf(y, test);
+    if (TEST) fs.rmSync(STATE_FILE, { force: true }); // een test begint altijd leeg
+    if (old.TEST) fs.rmSync(old.STATE_FILE, { force: true });
     loadQuiz();
     loadState();
     state.adminTokens = [...new Set([...state.adminTokens, ...tokens])].slice(-10);
     loadFormer();
     for (const c of clients.values()) c.pid = null; // spelers horen bij een jaar; hun gsm meldt zich zelf opnieuw aan
     armTimer();
-    console.log(`[kerstquiz] jaar ${y} geladen`);
+    console.log(`[kerstquiz] jaar ${y} geladen${TEST ? ' (testmodus)' : ''}`);
   } catch (e) {
-    ({ YEAR, QUESTIONS_FILE, STATE_FILE } = old);
+    ({ YEAR, QUESTIONS_FILE, STATE_FILE, TEST } = old);
     try { loadQuiz(); } catch (e2) { /* ongewijzigd */ }
     console.error('[kerstquiz] wisselen van jaar mislukt:', e.message);
   }
@@ -709,6 +715,9 @@ function adminCmd(msg) {
     case 'setYear':
       switchYear(Number(msg.year));
       break;
+    case 'testMode':
+      switchYear(YEAR, !!msg.on);
+      break;
     case 'reloadQuiz':
       try { loadQuiz(); } catch (e) { return { error: path.basename(QUESTIONS_FILE) + ' is ongeldig: ' + e.message }; }
       break;
@@ -754,7 +763,7 @@ function onMessage(ws, c, msg) {
       }
       c.role = 'player';
       c.pid = p.id;
-      send(ws, { t: 'joined', token: p.token, id: p.id, name: p.name, year: YEAR });
+      send(ws, { t: 'joined', token: p.token, id: p.id, name: p.name, scope: scope() });
       changed();
       break;
     }

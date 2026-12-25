@@ -362,3 +362,6 @@ button.seg::after { content: ""; position: absolute; inset: -10px -1px; }
 
 /* moderator: jaar kiezen */
 #year { font: inherit; font-weight: 700; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); color: inherit; cursor: pointer; }
+
+/* testmodus: duidelijk label op elk scherm */
+html.testmode::after { content: "TEST"; position: fixed; right: 10px; bottom: 10px; z-index: 50; pointer-events: none; padding: 4px 12px; border-radius: 8px; background: var(--red); color: #fff; font: 800 1rem "DM Sans", system-ui, sans-serif; letter-spacing: .1em; }

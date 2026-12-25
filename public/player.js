@@ -28,9 +28,10 @@ function onStatus(up) {
 
 function onMsg(m) {
   if (m.t === 'state') {
-    const wasYear = S && S.year;
+    const was = S && S.scope;
     checkVersion(m.ver); S = m; syncClock(m.now);
-    if (wasYear && S.year && wasYear !== S.year) useYear(S.year); // moderator koos een ander jaar
+    if (was && S.scope && was !== S.scope) useYear(S.scope); // moderator koos een ander jaar of de testmodus
+    document.documentElement.classList.toggle('testmode', !!S.test);
     if (S.me && S.buzz && S.buzz.open && S.buzz.openAt && S.buzz.openAt !== lastDiagAt) {
       lastDiagAt = S.buzz.openAt;
       sock.send({ t: 'diag', openAt: S.buzz.openAt, marge: Math.round(S.buzz.openAt - serverNow()) });
@@ -39,16 +40,16 @@ function onMsg(m) {
   }
   else if (m.t === 'joined') {
     localStorage.setItem(TOKEN_KEY, m.token);
-    if (m.year) localStorage.setItem(`${TOKEN_KEY}_${m.year}`, m.token);
+    if (m.scope) localStorage.setItem(`${TOKEN_KEY}_${m.scope}`, m.token);
     resuming = false; joinError = '';
     keepAwake();
     resendAnswers();
   } else if (m.t === 'error' && m.ctx === 'join') {
     const bad = localStorage.getItem(TOKEN_KEY);
     localStorage.removeItem(TOKEN_KEY);
-    const yt = S && S.year && localStorage.getItem(`${TOKEN_KEY}_${S.year}`);
-    if (bad && yt && yt !== bad) return useYear(S.year); // bv. na een herstart van de server staat weer het nieuwste jaar aan
-    if (yt && yt === bad) localStorage.removeItem(`${TOKEN_KEY}_${S.year}`);
+    const yt = S && S.scope && localStorage.getItem(`${TOKEN_KEY}_${S.scope}`);
+    if (bad && yt && yt !== bad) return useYear(S.scope); // bv. na een herstart van de server staat weer het nieuwste jaar aan
+    if (yt && yt === bad) localStorage.removeItem(`${TOKEN_KEY}_${S.scope}`);
     resuming = false; joinError = m.message;
     render();
   } else if (m.t === 'ack') {

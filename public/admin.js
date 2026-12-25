@@ -113,6 +113,9 @@ function render() {
     setHTML(ys, (S.years || []).slice().reverse().map((y) => `<option value="${y}">${y}</option>`).join(''));
     ys.value = String(S.year);
   }
+  document.documentElement.classList.toggle('testmode', !!S.test);
+  const busy = S.roundState === 'running' && !S.test ? ' data-confirm="Er is een ronde bezig. Toch naar de testmodus?"' : S.test ? ' data-confirm="Testmodus stoppen? Alle testgegevens worden gewist en je echte quiz komt terug."' : '';
+  setHTML($('#testBtn'), S.year ? `<button class="${S.test ? 'gold' : ''}" data-cmd="testMode" data-b-on="${!S.test}"${busy}>🧪 ${S.test ? 'Testmodus stoppen' : 'Testmodus'}</button>` : '');
   setHTML($('#sbBtn'), `<button class="${S.showScoreboard ? 'gold' : ''}" data-cmd="scoreboard" data-b-on="${!S.showScoreboard}">🏆 Scorebord ${S.showScoreboard ? 'verbergen' : 'tonen aan spelers'}</button>`);
   setHTML($('#ctl'), ctlHTML());
   setHTML($('#pl'), playersHTML());
