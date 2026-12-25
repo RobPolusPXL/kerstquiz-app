@@ -128,21 +128,9 @@
       "intro": "Een terugblik op 2026, vraag per vraag.",
       "questions": [
         {
-          "id": "r2q1",
-          "type": "choice",
-          "text": "Januari: welk land werd op 1 januari het nieuwste lid van de eurozone?",
-          "options": [
-            "Bulgarije",
-            "Kroatië",
-            "Litouwen",
-            "Letland"
-          ],
-          "correct": 0
-        },
-        {
           "id": "r2q2",
           "type": "choice",
-          "text": "Februari: wie speelde de halftime show van de Super Bowl? (Tip: de meest gestreamde artiest van 2025 op Spotify.)",
+          "text": "In februari was de Super Bowl. Wie speelde er de halftime show? (Tip: de meest gestreamde artiest van 2025 op Spotify.)",
           "options": [
             "Taylor Swift",
             "Bruno Mars",
@@ -154,7 +142,7 @@
         {
           "id": "r2q3",
           "type": "choice",
-          "text": "Maart: welke film won de Oscar voor beste film?",
+          "text": "In maart werden de Oscars uitgereikt. Welke film won die voor beste film?",
           "options": [
             "One Battle After Another",
             "Sinners",
@@ -164,21 +152,9 @@
           "correct": 0
         },
         {
-          "id": "r2q4",
-          "type": "choice",
-          "text": "April: voor het eerst sinds 1972 vloog er weer een bemande capsule rond de maan. Hoe heet die missie?",
-          "options": [
-            "Apollo 18",
-            "Artemis II",
-            "Orion I",
-            "Starship I"
-          ],
-          "correct": 1
-        },
-        {
           "id": "r2q5",
           "type": "choice",
-          "text": "Mei: welk land won het Eurovisiesongfestival?",
+          "text": "In mei was het Eurovisiesongfestival. Welk land won er?",
           "options": [
             "Bulgarije",
             "Frankrijk",
@@ -188,19 +164,9 @@
           "correct": 0
         },
         {
-          "id": "r2q6",
-          "type": "text",
-          "text": "Juni: wie werd de eerste biljonair ter wereld?",
-          "answers": [
-            "Elon Musk",
-            "Musk",
-            "Elon"
-          ]
-        },
-        {
           "id": "r2q7",
           "type": "choice",
-          "text": "Juli: welk land werd wereldkampioen voetbal?",
+          "text": "In juli was het WK voetbal. Welk land werd er wereldkampioen?",
           "options": [
             "Spanje",
             "Argentinië",
@@ -212,7 +178,7 @@
         {
           "id": "r2q8",
           "type": "choice",
-          "text": "Augustus: wie won de Tour de France Femmes?",
+          "text": "In augustus reden de vrouwen de Tour de France. Wie won die?",
           "options": [
             "Lotte Kopecky",
             "Demi Vollering",
@@ -225,7 +191,7 @@
         {
           "id": "r2q9",
           "type": "choice",
-          "text": "September: Apple presenteerde zijn eerste opvouwbare iPhone. Hoe heet die?",
+          "text": "In september stelde Apple zijn eerste opvouwbare iPhone voor. Hoe heet die?",
           "options": [
             "iPhone Duo",
             "iPhone Flip",
@@ -235,33 +201,9 @@
           "correct": 0
         },
         {
-          "id": "r2q10",
-          "type": "choice",
-          "text": "Oktober: een hogesnelheidstrein botste op een andere trein. Het was al het tweede zware ongeluk met een hogesnelheidstrein dit jaar in datzelfde land. In welk land gebeurde dit?",
-          "options": [
-            "Frankrijk",
-            "Italië",
-            "Portugal",
-            "Spanje"
-          ],
-          "correct": 3
-        },
-        {
-          "id": "r2q11",
-          "type": "choice",
-          "text": "November: welke langverwachte game verscheen eindelijk, na jaren uitstel?",
-          "options": [
-            "Grand Theft Auto VI",
-            "Half-Life 3",
-            "The Elder Scrolls VI",
-            "Red Dead Redemption 3"
-          ],
-          "correct": 0
-        },
-        {
           "id": "r2q12",
           "type": "choice",
-          "text": "December: Spotify maakte zijn jaarlijst bekend. Welk nummer werd in 2026 wereldwijd het meest gestreamd?",
+          "text": "In december maakte Spotify zijn jaarlijst bekend. Welk nummer werd dit jaar wereldwijd het meest gestreamd?",
           "options": [
             "Beauty and a Beat – Justin Bieber & Nicki Minaj",
             "back to friends – sombr",
