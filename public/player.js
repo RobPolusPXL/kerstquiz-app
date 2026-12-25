@@ -139,15 +139,31 @@ function buildJoin() {
     <div class="card"><h2>Wie ben jij?</h2>
       <div id="chips" class="chips"></div>
       <div id="newName">
-        <p class="mute small">Staat je naam er niet bij? Typ ze hieronder.</p>
+        <div id="formerBox" hidden><p class="mute small">Deed je vroeger al mee? Kies je naam, je mag ze daarna nog aanpassen.</p><div id="former" class="chips"></div></div>
+        <p class="mute small" id="nmHint">Staat je naam er niet bij? Typ ze hieronder.</p>
         <input id="nm" placeholder="Jouw naam" maxlength="24" autocomplete="off"><br><br>
         <button class="primary" id="go" style="width:100%">Meedoen</button>
       </div>
       <div class="err" id="err"></div>
     </div></div>`;
-  const join = (name) => { joinError = ''; $('#err').textContent = ''; sock.send({ t: 'join', name }); };
-  $('#go').onclick = () => join($('#nm').value);
-  $('#nm').addEventListener('keydown', (e) => { if (e.key === 'Enter') join($('#nm').value); });
+  let former = null; // gekozen deelnemer van een vorig jaar { key, name }
+  const join = (name, own) => { joinError = ''; $('#err').textContent = ''; sock.send({ t: 'join', name, former: own && former ? former.key : undefined }); };
+  const drawFormer = () => {
+    const list = S.former || [];
+    if (former && !list.some((f) => f.key === former.key)) former = null;
+    $('#formerBox').hidden = !list.length;
+    $('#former').innerHTML = list.map((f) => `<span class="chip ${former && former.key === f.key ? 'sel' : ''}" data-key="${esc(f.key)}">${esc(f.name)}</span>`).join('');
+    $('#nmHint').textContent = former ? `Je punten van vroeger als "${former.name}" blijven meetellen in de ranking. Pas je naam aan als je wilt:` : list.length ? 'Nieuw? Typ je naam hieronder.' : 'Staat je naam er niet bij? Typ ze hieronder.';
+  };
+  $('#former').addEventListener('click', (e) => {
+    const c = e.target.closest('.chip');
+    if (!c) return;
+    former = former && former.key === c.dataset.key ? null : S.former.find((f) => f.key === c.dataset.key);
+    $('#nm').value = former ? former.name : '';
+    drawFormer();
+  });
+  $('#go').onclick = () => join($('#nm').value, true);
+  $('#nm').addEventListener('keydown', (e) => { if (e.key === 'Enter') join($('#nm').value, true); });
   $('#chips').addEventListener('click', (e) => {
     const c = e.target.closest('.chip');
     if (c && !c.classList.contains('off')) join(c.dataset.name);
@@ -157,6 +173,7 @@ function buildJoin() {
     update() {
       $('#chips').innerHTML = S.names.map((n) =>
         `<span class="chip ${n.online ? 'off' : ''}" data-name="${esc(n.name)}"><span class="dot ${n.online ? 'on' : ''}"></span>${esc(n.name)}</span>`).join('');
+      drawFormer();
       $('#newName').hidden = S.settings.locked || S.settings.full;
       const msg = joinError || (S.settings.locked ? 'Inschrijven is gesloten. Kies je naam hierboven.' : S.settings.full ? 'De quiz zit vol. Kies je naam hierboven.' : '');
       $('#err').textContent = msg;

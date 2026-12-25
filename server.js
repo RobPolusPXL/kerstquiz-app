@@ -131,7 +131,7 @@ function loadState() {
 
 function cloudData() {
   if (!YEAR || ARCHIEF) return null;
-  return { year: YEAR, title: quiz.title, players: computeScores().map((s) => ({ name: s.name, total: s.total, rank: s.rank })), state };
+  return { year: YEAR, title: quiz.title, players: standingRows(), state };
 }
 
 let saveTimer = null;
@@ -234,25 +234,48 @@ function computeScores() {
 
 function writeStandings() {
   if (!YEAR || ARCHIEF || !Object.keys(state.players).length) return;
-  const players = computeScores().map((s) => ({ name: s.name, total: s.total, rank: s.rank }));
+  const players = standingRows();
   const file = path.join(DATA_DIR, `standings-${YEAR}.json`);
   fs.writeFileSync(file + '.tmp', JSON.stringify({ year: YEAR, title: quiz.title, updated: new Date().toISOString(), players }));
   fs.renameSync(file + '.tmp', file);
 }
 
-// Algemene ranking: voegt de standen van alle bewaarde jaren samen op naam.
-function rankingData() {
+/* Wie is wie over de jaren: elke deelnemer heeft een vaste sleutel. Kiest iemand een naam van vroeger en past hij die aan, dan blijft de sleutel dezelfde. */
+const keyOf = (p) => p.key || norm(p.name);
+const standingRows = () => computeScores().map((s) => ({ name: s.name, key: keyOf(state.players[s.id]), total: s.total, rank: s.rank }));
+let FORMER = []; // deelnemers van vorige jaren: [{ key, name }]
+function loadFormer() {
+  FORMER = YEAR ? rankingData(YEAR).players.map((p) => ({ key: p.key, name: p.name })).sort((a, b) => a.name.localeCompare(b.name)) : [];
+}
+function freeFormer() {
+  const used = new Set(Object.values(state.players).map(keyOf));
+  return FORMER.filter((f) => !used.has(f.key));
+}
+function pickKey(name, chosen, id) {
+  const free = freeFormer();
+  const k = norm(name);
+  const f = free.find((x) => x.key === chosen) || free.find((x) => norm(x.name) === k);
+  if (f) return f.key;
+  // naam is ooit van iemand anders geweest die nu anders heet, of is al bezet: aparte sleutel
+  const taken = FORMER.some((x) => x.key === k) || Object.values(state.players).some((p) => p.id !== id && keyOf(p) === k);
+  return taken ? `${k}#${id}` : k;
+}
+
+// Algemene ranking: voegt de standen van alle bewaarde jaren samen per deelnemer (nieuwste naam telt).
+function rankingData(before = Infinity) {
   const years = [], by = new Map();
   let files = [];
   try { files = fs.readdirSync(DATA_DIR).filter((f) => /^standings-\d{4}\.json$/.test(f)).sort(); } catch (e) { /* geen data */ }
   for (const f of files) {
     let s;
     try { s = JSON.parse(fs.readFileSync(path.join(DATA_DIR, f), 'utf8')); } catch (e) { continue; }
+    if (s.year >= before) continue;
     years.push(s.year);
     for (const p of s.players || []) {
-      const k = norm(p.name);
-      if (!by.has(k)) by.set(k, { name: p.name, total: 0, wins: 0, years: {} });
+      const k = keyOf(p);
+      if (!by.has(k)) by.set(k, { key: k, name: p.name, total: 0, wins: 0, years: {} });
       const e = by.get(k);
+      e.name = p.name;
       e.years[s.year] = { total: p.total, rank: p.rank, of: s.players.length };
       e.total = r2(e.total + p.total);
       if (p.rank === 1 && p.total > 0) e.wins++;
@@ -293,6 +316,7 @@ function baseView() {
     endsAt: state.endsAt,
     showScoreboard: state.showScoreboard,
     scoreboard: state.showScoreboard ? computeScores().map((s) => ({ id: s.id, name: s.name, total: s.total, rank: s.rank })) : null,
+    former: freeFormer(),
     names: Object.values(state.players).map((p) => ({ name: p.name, online: isOnline(p.id) })),
     settings: { locked: state.settings.locked, full: Object.keys(state.players).length >= state.settings.maxPlayers }
   };
@@ -510,9 +534,10 @@ function setMark(pid, qid, val) {
   else state.marks[pid][qid] = r2(Number(val));
 }
 
-function newPlayer(name) {
+function newPlayer(name, former) {
   const id = crypto.randomBytes(4).toString('hex');
   const p = { id, name, token: crypto.randomBytes(12).toString('hex'), joinedAt: Date.now() };
+  p.key = pickKey(name, former, id);
   state.players[id] = p;
   return p;
 }
@@ -685,7 +710,7 @@ function onMessage(ws, c, msg) {
         } else {
           if (state.settings.locked) return send(ws, { t: 'error', ctx: 'join', message: 'Inschrijven is gesloten. Vraag de moderator.' });
           if (Object.keys(state.players).length >= state.settings.maxPlayers) return send(ws, { t: 'error', ctx: 'join', message: 'De quiz zit vol.' });
-          p = newPlayer(name);
+          p = newPlayer(name, msg.former);
         }
       }
       c.role = 'player';
@@ -882,6 +907,7 @@ async function start() {
   loadQuiz();
   if (!ARCHIEF) await cloud.restore({ year: YEAR, dataDir: DATA_DIR, stateFile: STATE_FILE });
   loadState();
+  loadFormer();
   armTimer();
   server.listen(PORT, () => {
     console.log(`[kerstquiz] draait op http://localhost:${PORT}  (spelers: /  moderator: /admin  tv: /tv)`);

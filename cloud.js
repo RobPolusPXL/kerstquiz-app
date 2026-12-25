@@ -1,7 +1,7 @@
 'use strict';
 /* Bewaart de stand en de antwoorden in Firestore (Firebase), via de REST-API en zonder extra pakketten.
    Staat aan zodra firebase-key.json (serviceaccount) in de projectmap staat; anders werkt alles gewoon lokaal.
-   kerstquiz/<jaar>               titel, bijgewerkt, spelers [{naam, punten, plaats}]
+   kerstquiz/<jaar>               titel, bijgewerkt, spelers [{naam, sleutel, punten, plaats}]
    kerstquiz/<jaar>/backup/state  volledige toestand van de quiz (json) */
 const fs = require('fs');
 const path = require('path');
@@ -65,7 +65,7 @@ async function restore({ year, dataDir, stateFile }) {
       const f = path.join(dataDir, `standings-${y}.json`);
       if (!/^\d{4}$/.test(y) || fs.existsSync(f)) continue;
       const x = decF(d.fields);
-      fs.writeFileSync(f, JSON.stringify({ year: Number(y), title: x.titel, updated: x.bijgewerkt, players: (x.spelers || []).map((p) => ({ name: p.naam, total: p.punten, rank: p.plaats })) }, null, 2));
+      fs.writeFileSync(f, JSON.stringify({ year: Number(y), title: x.titel, updated: x.bijgewerkt, players: (x.spelers || []).map((p) => ({ name: p.naam, key: p.sleutel || undefined, total: p.punten, rank: p.plaats })) }, null, 2));
       console.log(`[firebase] eindstand ${y} teruggehaald`);
     }
     console.log(`[firebase] verbonden met ${key.project_id}`);
@@ -80,7 +80,7 @@ async function push(getData) {
   // geen lege of gewiste quiz over een echte stand heen schrijven
   if (!d || !d.year || !d.players.length || !d.players.some((p) => p.total > 0)) return;
   const json = JSON.stringify(Object.assign({}, d.state, { adminTokens: [] }));
-  const spelers = d.players.map((p) => ({ naam: p.name, punten: p.total, plaats: p.rank }));
+  const spelers = d.players.map((p) => ({ naam: p.name, sleutel: p.key, punten: p.total, plaats: p.rank }));
   const sig = json + JSON.stringify(spelers);
   if (sig === last) return;
   try {

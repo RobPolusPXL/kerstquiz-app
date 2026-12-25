@@ -356,3 +356,6 @@ button.seg::after { content: ""; position: absolute; inset: -10px -1px; }
 
 /* de pagina is zelf al donker: zo laat een browser met geforceerde donkere modus de kleuren met rust (wit werd zwart, geel werd bruin) */
 :root { color-scheme: dark; }
+
+/* gekozen naam van een vorig jaar */
+.chip.sel { background: var(--gold); color: #3b2a00; }
