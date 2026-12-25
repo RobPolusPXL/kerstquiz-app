@@ -28,7 +28,9 @@ function onStatus(up) {
 
 function onMsg(m) {
   if (m.t === 'state') {
+    const wasYear = S && S.year;
     checkVersion(m.ver); S = m; syncClock(m.now);
+    if (wasYear && S.year && wasYear !== S.year) useYear(S.year); // moderator koos een ander jaar
     if (S.me && S.buzz && S.buzz.open && S.buzz.openAt && S.buzz.openAt !== lastDiagAt) {
       lastDiagAt = S.buzz.openAt;
       sock.send({ t: 'diag', openAt: S.buzz.openAt, marge: Math.round(S.buzz.openAt - serverNow()) });
@@ -37,11 +39,16 @@ function onMsg(m) {
   }
   else if (m.t === 'joined') {
     localStorage.setItem(TOKEN_KEY, m.token);
+    if (m.year) localStorage.setItem(`${TOKEN_KEY}_${m.year}`, m.token);
     resuming = false; joinError = '';
     keepAwake();
     resendAnswers();
   } else if (m.t === 'error' && m.ctx === 'join') {
+    const bad = localStorage.getItem(TOKEN_KEY);
     localStorage.removeItem(TOKEN_KEY);
+    const yt = S && S.year && localStorage.getItem(`${TOKEN_KEY}_${S.year}`);
+    if (bad && yt && yt !== bad) return useYear(S.year); // bv. na een herstart van de server staat weer het nieuwste jaar aan
+    if (yt && yt === bad) localStorage.removeItem(`${TOKEN_KEY}_${S.year}`);
     resuming = false; joinError = m.message;
     render();
   } else if (m.t === 'ack') {
@@ -52,6 +59,15 @@ function onMsg(m) {
     const sv = $('#sv');
     if (sv) sv.textContent = 'Tijd is om: dit antwoord is niet meer opgeslagen.';
   }
+}
+
+/* elk jaar heeft zijn eigen spelers: meld je weer aan als wie je dat jaar was, of kies een naam */
+function useYear(y) {
+  const t = localStorage.getItem(`${TOKEN_KEY}_${y}`);
+  joinError = ''; localAnswers = {};
+  for (const k of Object.keys(pending)) delete pending[k];
+  if (t) { localStorage.setItem(TOKEN_KEY, t); resuming = true; sock.send({ t: 'join', token: t }); }
+  else { localStorage.removeItem(TOKEN_KEY); resuming = false; }
 }
 
 async function keepAwake() {

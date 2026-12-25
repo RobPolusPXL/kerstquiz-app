@@ -63,6 +63,13 @@ document.addEventListener('click', (e) => {
   if (vr) { viewRound = Number(vr.dataset.viewRound); renderAnswers(); }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'year') {
+    const y = Number(e.target.value);
+    e.target.blur();
+    if (S.roundState === 'running' && !confirm(`Er is een ronde bezig. Toch naar ${y} wisselen?`)) { e.target.value = String(S.year); return; }
+    viewRound = null; lastRoundIndex = -2;
+    sock.send({ t: 'cmd', cmd: 'setYear', year: y });
+  }
   if (e.target.id === 'onlyRev') { onlyReview = e.target.checked; renderAnswers(); }
 });
 $('#addPlayer').onclick = () => {
@@ -86,6 +93,7 @@ function answerText(q, v) {
 }
 function correctText(q) {
   if (q.type === 'choice') return q.correct !== null ? q.options[q.correct] : '(geen vast antwoord)';
+  if (q.parts) return q.parts.map((p) => p.answers[0]).join(' ');
   return q.answers.length ? q.answers.join('  /  ') : '(geen vast antwoord)';
 }
 
@@ -99,6 +107,12 @@ function render() {
     if (S.roundIndex >= 0) viewRound = S.roundIndex;
   }
   if (viewRound === null || viewRound >= S.quiz.rounds.length) viewRound = Math.max(0, S.roundIndex);
+  const ys = $('#year');
+  $('#yearBox').style.display = (S.years || []).length > 1 ? 'inline-flex' : 'none';
+  if (document.activeElement !== ys) {
+    setHTML(ys, (S.years || []).slice().reverse().map((y) => `<option value="${y}">${y}</option>`).join(''));
+    ys.value = String(S.year);
+  }
   setHTML($('#sbBtn'), `<button class="${S.showScoreboard ? 'gold' : ''}" data-cmd="scoreboard" data-b-on="${!S.showScoreboard}">🏆 Scorebord ${S.showScoreboard ? 'verbergen' : 'tonen aan spelers'}</button>`);
   setHTML($('#ctl'), ctlHTML());
   setHTML($('#pl'), playersHTML());

@@ -43,6 +43,10 @@ persistente schijf (ook de standen per jaar staan daar, dus zonder blijft de ran
 
 `npm test` start de server en simuleert moderator + spelers (antwoorden, scoring, buzzer, reconnect).
 
+## Jaar kiezen
+
+De moderator kiest het jaar rechtsboven in `/admin`. Vragen, spelers, antwoorden en stand van dat jaar worden geladen; tv en gsm's volgen vanzelf. Na een herstart is het nieuwste jaar (of `QUIZ_YEAR`) weer actief.
+
 ## Namen over de jaren
 
 Bij het aanmelden kan een deelnemer zijn naam van een vorig jaar kiezen en aanpassen. Elke deelnemer heeft een vaste sleutel in de stand, dus de punten blijven in de ranking bij elkaar, ook met een nieuwe naam.
