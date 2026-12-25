@@ -102,3 +102,30 @@ function scoreboardHTML(rows, meId) {
     `<li class="${r.id === meId ? 'me' : ''}"><span class="rk">${r.rank}</span><span class="nm">${esc(r.name)}${r.id === meId ? ' (jij)' : ''}</span><span class="pt">${fmtPts(r.total)}</span></li>`
   ).join('') + '</ol>';
 }
+
+/* lichtslinger: lampjes die elk op hun eigen ritme fonkelen (niet op het moderatorscherm) */
+(function lights() {
+  if (document.querySelector('.admin')) return;
+  const box = document.createElement('div');
+  box.id = 'lights';
+  document.body.appendChild(box);
+  const pos = [[32, 29], [65, 36], [97, 33], [130, 21], [162, 34], [195, 38], [228, 34], [260, 21], [292, 33], [325, 37], [358, 30]];
+  const col = ['#ff5a4a', '#f2c14e', '#4fd69c', '#6ec6ff'];
+  let tiles = 0;
+  const fill = () => {
+    for (const need = Math.min(10, Math.ceil(window.innerWidth / 390)); tiles < need; tiles++) {
+      pos.forEach(([x, y], k) => {
+        const el = document.createElement('i');
+        el.innerHTML = '<b></b>';
+        el.style.left = tiles * 390 + x + 'px';
+        el.style.top = y + 'px';
+        el.style.setProperty('--c', col[k % 4]);
+        el.style.setProperty('--d', (1.4 + Math.random() * 2.6).toFixed(2) + 's');
+        el.style.setProperty('--w', (-Math.random() * 4).toFixed(2) + 's');
+        box.appendChild(el);
+      });
+    }
+  };
+  fill();
+  window.addEventListener('resize', fill);
+})();

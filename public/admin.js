@@ -258,7 +258,11 @@ function renderAnswers() {
   if (onlyReview) h += '<p class="small mute">Toont ingevulde tekst/getal-antwoorden die automatisch fout werden gerekend. Klik ✓ als ze toch juist zijn.</p>';
 
   let shown = 0;
-  r.questions.forEach((q, qi) => {
+  // meest recente vraag bovenaan, dan de vorige, en onderaan wat nog moet komen
+  const cur = viewRound === S.roundIndex && r.mode !== 'paced' && S.qIndex >= 0 ? S.qIndex : r.questions.length - 1;
+  const order = r.questions.map((_, i) => i).sort((a, b) => (a > cur) - (b > cur) || (a > cur ? a - b : b - a));
+  order.forEach((qi) => {
+    const q = r.questions[qi];
     const rows = [];
     S.players.forEach((p) => {
       const a = (S.answers[p.id] || {})[q.id];
