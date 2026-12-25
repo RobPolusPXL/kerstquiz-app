@@ -227,6 +227,15 @@
           ],
           "correct": 2,
           "note": "Rob beeldt uit: kraag openklappen, sissen en spuwen. De kraag en het gif zijn verzonnen voor de film."
+        },
+        {
+          "id": "r3q5",
+          "type": "number",
+          "text": "Welk getal is dit? MMXXVII",
+          "answers": [
+            "2027"
+          ],
+          "note": "MM = 2000, XX = 20, VII = 7."
         }
       ]
     }
