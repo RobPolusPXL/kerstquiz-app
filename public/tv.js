@@ -13,6 +13,15 @@ let last = '';
 let tvWait = null;
 function set(html) { if (html !== last) { last = html; root.innerHTML = html; } tick(); }
 
+/* adres voor de spelers: hetzelfde als de tv gebruikt; staat de tv-pagina op localhost, dan het wifi-adres van de pc */
+function joinHost() {
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  return local && S.lan ? S.lan + (location.port ? ':' + location.port : '') : location.host;
+}
+function qrSVG(text) {
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 8, margin: 16, scalable: true }); } catch (e) { return ''; }
+}
+
 function render() {
   if (!S) return;
   const r = S.roundIndex >= 0 ? S.rounds[S.roundIndex] : null;
@@ -24,7 +33,7 @@ function render() {
   }
 
   if (!r) {
-    return set(`<h1>🎄 ${esc(S.title)}</h1><div class="sub">Doe mee op je gsm</div><div class="url">${esc(location.host)}</div>
+    return set(`<h1>🎄 ${esc(S.title)}</h1><div class="join"><div class="qr">${qrSVG('http://' + joinHost())}</div><div><div class="sub">Scan met je gsm of surf naar</div><div class="url">${esc(joinHost())}</div></div></div>
       <div class="names">${S.names.map((n) => `<span>${esc(n.name)}</span>`).join('')}</div>`);
   }
 

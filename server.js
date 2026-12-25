@@ -3,6 +3,17 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
+
+/* wifi-adres van deze pc (voor de qr-code op de tv); virtuele adapters overslaan */
+const LAN_IP = (() => {
+  const c = [];
+  for (const [name, list] of Object.entries(os.networkInterfaces())) {
+    if (/vethernet|virtual|vmware|vbox|wsl|docker|hyper-v|loopback/i.test(name)) continue;
+    for (const n of list || []) if ((n.family === 'IPv4' || n.family === 4) && !n.internal) c.push(n.address);
+  }
+  return c.find((x) => x.startsWith('192.168.') && !x.startsWith('192.168.56.')) || c.find((x) => x.startsWith('10.')) || c[0] || null;
+})();
 const { WebSocketServer } = require('ws');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -268,6 +279,7 @@ function baseView() {
     now: Date.now(),
     title: quiz.title,
     year: YEAR,
+    lan: LAN_IP,
     rounds: quiz.rounds.map((x) => ({ id: x.id, title: x.title, mode: x.mode, minutes: x.minutes, count: x.questions.length, intro: x.intro })),
     roundIndex: state.roundIndex,
     roundState: state.roundState,
